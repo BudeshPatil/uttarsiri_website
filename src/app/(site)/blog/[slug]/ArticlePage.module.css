@@ -1,0 +1,40 @@
+.articlePage { --paper: #eff0f2; --ink: #252525; --muted: #686868; --line: #d9d9da; --accent: #0081e8; color: var(--ink); }
+.articlePage h1, .articlePage h2, .articlePage h3 { margin: 0; color: var(--ink); font-family: var(--font-geist), sans-serif; font-weight: 400; letter-spacing: 0; }
+.hero { padding: 104px 24px 70px; background: var(--paper); }
+.heroInner { width: min(920px, 100%); margin: 0 auto; }
+.eyebrow { margin: 0 0 18px; color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.hero h1 { max-width: 900px; font-size: clamp(42px, 7vw, 82px); font-weight: 300; line-height: 1.02; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 26px; color: #686868; font-size: 10px; }
+.meta span:first-child { color: var(--ink); }
+.excerpt { max-width: 680px; margin: 24px 0 0; color: #555; font-size: 14px; line-height: 1.8; }
+.backLink { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 38px; color: #555; font-size: 10px; text-decoration: none; }
+.backLink:hover { color: var(--accent); }
+.cover { position: relative; width: min(1120px, calc(100% - 48px)); aspect-ratio: 2.05; margin: -15px auto 0; overflow: hidden; background: #ddd; }
+.cover img { object-fit: cover; }
+.body { width: min(700px, calc(100% - 48px)); margin: 0 auto; padding: 80px 0 100px; }
+.intro, .body section p, .conclusion { color: #4f4d4c; font-size: 14px; line-height: 1.95; }
+.intro { margin: 0 0 45px; color: #343332; font-size: 17px; }
+.body section { margin: 0 0 40px; }
+.body h2 { margin-bottom: 16px; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; }
+.body section p { margin: 0 0 16px; }
+.body ul { display: grid; gap: 11px; margin: 18px 0 0; padding-left: 21px; color: #4f4d4c; font-size: 13px; line-height: 1.8; }
+.conclusion { margin: 45px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.conclusion strong { display: block; margin-bottom: 10px; color: var(--ink); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.related { padding: 80px max(24px, calc((100vw - 1120px) / 2)) 95px; background: var(--paper); }
+.relatedHeading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 32px; }
+.relatedHeading h2 { font-size: clamp(32px, 5vw, 52px); }
+.relatedHeading a { color: var(--ink); font-size: 11px; text-decoration: underline; text-underline-offset: 4px; }
+.relatedGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.relatedCard { color: inherit; text-decoration: none; }
+.relatedImage { position: relative; aspect-ratio: 1.4; overflow: hidden; background: #ddd; }
+.relatedImage img { object-fit: cover; transition: transform .4s ease; }
+.relatedCard:hover .relatedImage img { transform: scale(1.04); }
+.relatedCard p { margin: 14px 0 8px; color: var(--accent); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+.relatedCard h3 { font-size: 19px; line-height: 1.3; }
+.cta { padding: 92px 24px 108px; text-align: center; }
+.cta h2 { max-width: 700px; margin: 0 auto; font-size: clamp(38px, 6vw, 68px); line-height: 1.05; }
+.cta h2 em { color: var(--accent); font-family: var(--font-instrument-serif), Georgia, "Times New Roman", serif; font-weight: 400; }
+.roundLink { display: inline-flex; min-height: 42px; align-items: center; gap: 12px; margin-top: 26px; color: var(--ink); font-size: 11px; font-weight: 600; text-decoration: none; }
+.roundLink > span:last-child { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px dashed #939192; border-radius: 50%; color: var(--accent); transition: .2s ease; }
+.roundLink:hover > span:last-child { transform: rotate(45deg); background: var(--accent); color: #fff; }
+@media (max-width: 700px) { .hero { padding: 90px 22px 54px; } .backLink { margin-bottom: 28px; } .cover { width: calc(100% - 44px); aspect-ratio: 1.25; } .body { width: calc(100% - 44px); padding: 58px 0 72px; } .intro { font-size: 15px; } .related { padding: 65px 22px 72px; } .relatedHeading { align-items: start; flex-direction: column; } .relatedGrid { grid-template-columns: 1fr; gap: 30px; } .relatedImage { aspect-ratio: 1.55; } .cta { padding: 70px 22px 82px; } }

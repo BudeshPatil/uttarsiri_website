@@ -1,0 +1,19 @@
+{
+  "name": "Uttar Siri",
+  "short_name": "Uttar Siri",
+  "icons": [
+    {
+      "src": "/logo/favicons/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo/favicons/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0e782c",
+  "background_color": "#F8F3E8",
+  "display": "standalone"
+}

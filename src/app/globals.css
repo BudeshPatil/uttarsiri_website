@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #14261a;
+  --navy: #0f2418;
+  --primary: #0e782c;
+  --primary-foreground: #ffffff;
+  --button-hover: #0c6a27;
+  --muted: #5f7266;
+  --surface: #f3f7f4;
+  --border: #d7e5db;
+  --accent: #e8a317;
+  --sun: #e8a317;
+  --cream: #f8f3e8;
+  --radius-lg: 24px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+[lang="kn"] body,
+html[lang="kn"],
+[lang="kn"] {
+  font-family: var(--font-kn), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+[lang="hi"] body,
+html[lang="hi"],
+[lang="hi"] {
+  font-family: var(--font-hi), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: white;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-primary:hover {
+  background: var(--button-hover);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--foreground);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+}
+
+/* Pixtar-style content shell — keep brand colors, borrow layout width only */
+.new-container {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+@media (min-width: 1200px) and (max-width: 1536px) {
+  .new-container {
+    max-width: 100%;
+    padding: 0 36px;
+  }
+}
+
+@media (max-width: 991px) {
+  .new-container {
+    padding: 0 24px;
+  }
+}
+
+@media (max-width: 800px) {
+  .new-container {
+    padding: 0 16px;
+    overflow-x: clip;
+  }
+}
+
+.shop-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(232, 163, 23, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(14, 120, 44, 0.12), transparent 32%),
+    linear-gradient(180deg, #f8f3e8 0%, #ffffff 58%, #f3f7f4 100%);
+}
+
+.shop-hero-mask {
+  position: absolute;
+  right: -2%;
+  bottom: -18%;
+  width: min(42vw, 520px);
+  height: auto;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+@media (max-width: 991px) {
+  .shop-hero-mask {
+    width: min(58vw, 360px);
+    bottom: -12%;
+    opacity: 0.12;
+  }
+}
+
+@media (max-width: 600px) {
+  .shop-hero-mask {
+    width: 220px;
+    bottom: -6%;
+    right: -8%;
+    opacity: 0.1;
+  }
+}
