@@ -136,34 +136,36 @@ export default function ShopBannerSlider({
         </Swiper>
 
         <div className={styles.content}>
-          <div className={`new-container ${styles.contentInner}`}>
-            {active.subtitle ? <p className={styles.eyebrow}>{active.subtitle}</p> : null}
-            {active.title ? <h1 className={styles.title}>{active.title}</h1> : null}
-            {active.description ? <p className={styles.description}>{active.description}</p> : null}
-            {active.button_text && ctaHref ? (
-              ctaExternal ? (
-                <a
-                  href={ctaHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.cta}
-                >
-                  {active.button_text}
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-              ) : (
-                <Link href={ctaHref} className={styles.cta}>
-                  {active.button_text}
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              )
-            ) : null}
+          <div className={styles.contentInner}>
+            <div className={styles.copyBlock}>
+              {active.subtitle ? <p className={styles.eyebrow}>{active.subtitle}</p> : null}
+              {active.title ? <h1 className={styles.title}>{active.title}</h1> : null}
+              {active.description ? <p className={styles.description}>{active.description}</p> : null}
+              {active.button_text && ctaHref ? (
+                ctaExternal ? (
+                  <a
+                    href={ctaHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.cta}
+                  >
+                    {active.button_text}
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <Link href={ctaHref} className={styles.cta}>
+                    {active.button_text}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )
+              ) : null}
+            </div>
           </div>
         </div>
 
         {multi ? (
           <div className={styles.controls}>
-            <div className={`new-container ${styles.controlsInner}`}>
+            <div className={styles.controlsInner}>
               <div className={styles.navGroup}>
                 <button
                   type="button"

@@ -38,13 +38,13 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
   return (
     <footer className={styles.footer}>
       <section className={styles.ctaBand} aria-labelledby="footer-cta-heading">
-        <div className={`new-container ${styles.ctaInner}`}>
+        <div className={`${styles.shell} ${styles.ctaInner}`}>
           <div className={styles.ctaCopy}>
-            <p className={styles.ctaEyebrow}>{BRAND.tagline}</p>
+            <p className={styles.ctaEyebrow}>{BRAND.name}</p>
             <h2 id="footer-cta-heading" className={styles.ctaTitle}>
-              {dict.home.heroTitle}
+              {BRAND.tagline}
             </h2>
-            <p className={styles.ctaText}>{dict.contact.body}</p>
+            <p className={styles.ctaText}>{dict.home.heroSubtitle}</p>
           </div>
           <div className={styles.ctaActions}>
             <Link href={`/${locale}/shop`} className={styles.primaryBtn}>
@@ -68,7 +68,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
         <div className={styles.glowA} aria-hidden />
         <div className={styles.glowB} aria-hidden />
 
-        <div className={`new-container ${styles.grid}`}>
+        <div className={`${styles.shell} ${styles.grid}`}>
           <div className={styles.brandCol}>
             <BrandLogo href={`/${locale}`} tone="light" height={46} />
             <p className={styles.tagline}>{dict.tagline}</p>
@@ -101,7 +101,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
             </ul>
           </div>
 
-          <div>
+          <div className={styles.col}>
             <p className={styles.colTitle}>{dict.nav.shop}</p>
             <ul className={styles.linkList}>
               {shopLinks.map((link) => (
@@ -114,7 +114,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
             </ul>
           </div>
 
-          <div>
+          <div className={styles.col}>
             <p className={styles.colTitle}>{dict.nav.categories}</p>
             <ul className={styles.linkList}>
               {NAV_CATEGORIES.slice(0, 6).map((item) => (
@@ -127,7 +127,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
             </ul>
           </div>
 
-          <div>
+          <div className={styles.col}>
             <p className={styles.colTitle}>{dict.contact.title}</p>
             <ul className={styles.contactList}>
               <li className={styles.contactItem}>
@@ -143,7 +143,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
                 <span>{SITE.address}</span>
               </li>
             </ul>
-            <ul className={styles.linkList} style={{ marginTop: "1.25rem" }}>
+            <ul className={`${styles.linkList} ${styles.companyLinks}`}>
               {companyLinks.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className={styles.link}>
@@ -156,7 +156,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
         </div>
 
         <div className={styles.bottom}>
-          <div className={`new-container ${styles.bottomInner}`}>
+          <div className={`${styles.shell} ${styles.bottomInner}`}>
             <p>
               © {year} {SITE.name}. {BRAND.tagline}.
             </p>
