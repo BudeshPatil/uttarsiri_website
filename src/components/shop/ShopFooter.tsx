@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { InstagramIcon } from "@/components/ui/SocialIcons";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { SITE, SOCIAL_LINKS, getWhatsAppUrl } from "@/constants/site";
@@ -90,7 +91,7 @@ export default function ShopFooter({ locale, dict }: { locale: Locale; dict: Dic
                     aria-label={link.label}
                   >
                     {link.platform === "instagram" ? (
-                      <Instagram className="h-4 w-4" strokeWidth={1.8} />
+                      <InstagramIcon className="h-4 w-4" />
                     ) : (
                       <WhatsAppIcon className="h-4 w-4" />
                     )}

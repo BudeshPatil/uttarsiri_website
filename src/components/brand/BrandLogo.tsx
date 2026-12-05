@@ -10,8 +10,11 @@ type BrandLogoProps = {
   symbolOnly?: boolean;
   className?: string;
   priority?: boolean;
+  /** CSS display height in px */
   height?: number;
 };
+
+const WORDMARK_RATIO = 1800 / 520;
 
 export default function BrandLogo({
   href,
@@ -24,23 +27,30 @@ export default function BrandLogo({
   const src = symbolOnly
     ? BRAND.logo.symbol
     : tone === "light"
-      ? BRAND.logo.horizontalMonoWhite /* white mark — dark surfaces */
-      : BRAND.logo.horizontalTransparent; /* green mark — light surfaces */
+      ? BRAND.logo.horizontalMonoWhite
+      : BRAND.logo.horizontalTransparent;
 
-  const width = symbolOnly ? height : Math.round(height * 4.2);
+  // Request 2x pixels so the mark stays sharp on retina screens.
+  const renderHeight = Math.round(height * 2);
+  const renderWidth = symbolOnly
+    ? renderHeight
+    : Math.round(renderHeight * WORDMARK_RATIO);
+  const displayWidth = symbolOnly ? height : Math.round(height * WORDMARK_RATIO);
 
   const image = (
     <Image
       src={src}
       alt={BRAND.name}
-      width={width}
-      height={height}
+      width={renderWidth}
+      height={renderHeight}
+      quality={100}
+      sizes={`${displayWidth}px`}
       className={`block h-auto w-auto max-w-full object-contain object-left ${className}`}
       style={{
         height,
         width: "auto",
         maxHeight: height,
-        maxWidth: symbolOnly ? height : Math.min(200, width),
+        maxWidth: symbolOnly ? height : Math.min(220, displayWidth),
       }}
       priority={priority}
     />

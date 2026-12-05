@@ -129,7 +129,10 @@ export interface Banner {
   image?: string;
   mobile_image?: string;
   link_url?: string;
+  link_target?: "_self" | "_blank" | string;
   button_text?: string;
+  sort_order?: number;
+  status?: string;
 }
 
 export interface ContactFormData {

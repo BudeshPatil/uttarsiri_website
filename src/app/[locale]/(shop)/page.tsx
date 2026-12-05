@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/shop/ProductCard";
+import ShopBannerSlider from "@/components/shop/ShopBannerSlider";
 import { TESTIMONIALS } from "@/constants/site";
 import { BRAND } from "@/constants/brand";
 import { NAV_CATEGORIES } from "@/constants/navCategories";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMediaUrl } from "@/lib/utils";
+import { getPublicBanners } from "@/services/public.service";
 import { getPublicCategories, getPublicProducts } from "@/services/commerce.service";
 import type { Category } from "@/types/commerce";
 
@@ -35,62 +37,66 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const locale = raw as Locale;
   const dict = getDictionary(locale);
 
-  const [{ items: categoryTree }, best, featured, latest] = await Promise.all([
+  const [{ items: categoryTree }, best, featured, latest, banners] = await Promise.all([
     getPublicCategories(locale),
     getPublicProducts({ lang: locale, best_seller: true, limit: 8 }),
     getPublicProducts({ lang: locale, featured: true, limit: 8 }),
     getPublicProducts({ lang: locale, limit: 8 }),
+    getPublicBanners(),
   ]);
 
   const flat = flattenCategories(categoryTree);
   const roots = categoryTree.filter((category) => !category.parent_category_id);
 
+  const staticHero = (
+    <section className="shop-hero">
+      <Image
+        src={BRAND.logo.symbol512}
+        alt=""
+        width={512}
+        height={512}
+        className="shop-hero-mask"
+        aria-hidden
+        priority
+      />
+      <div className="new-container relative z-[1] flex min-h-[min(78vh,720px)] flex-col items-center justify-center pb-16 pt-12 text-center sm:pb-20 sm:pt-16">
+        <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-white/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--foreground)] shadow-sm backdrop-blur">
+          North Karnataka · {BRAND.name}
+        </span>
+
+        <h1 className="mt-7 max-w-4xl font-display text-[clamp(2rem,6vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[var(--foreground)]">
+          {dict.home.heroTitle}
+        </h1>
+
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+          {dict.home.heroSubtitle}
+        </p>
+
+        <div className="mt-9 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:w-auto sm:flex-row sm:justify-center">
+          <Link
+            href={`/${locale}/shop`}
+            className="inline-flex items-center justify-center rounded-full bg-[var(--primary)] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-12px_rgba(14,120,44,0.55)] transition hover:bg-[var(--button-hover)]"
+          >
+            {dict.home.shopNow}
+          </Link>
+          <Link
+            href={`/${locale}/categories`}
+            className="inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-white px-7 py-3.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            {dict.home.exploreCategories}
+          </Link>
+        </div>
+
+        <p className="mt-10 text-xs font-medium uppercase tracking-[0.16em] text-[var(--sun)]">
+          {BRAND.tagline}
+        </p>
+      </div>
+    </section>
+  );
+
   return (
     <div className="bg-white">
-      {/* Hero — clean Pixtar-like composition, Uttar Siri colors */}
-      <section className="shop-hero">
-        <Image
-          src={BRAND.logo.symbol512}
-          alt=""
-          width={512}
-          height={512}
-          className="shop-hero-mask"
-          aria-hidden
-          priority
-        />
-        <div className="new-container relative z-[1] flex min-h-[min(92vh,860px)] flex-col items-center justify-center pb-16 pt-28 text-center sm:pb-20 sm:pt-32">
-          <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-white/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--foreground)] shadow-sm backdrop-blur">
-            North Karnataka · {BRAND.name}
-          </span>
-
-          <h1 className="mt-7 max-w-4xl font-display text-[clamp(2rem,6vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[var(--foreground)]">
-            {dict.home.heroTitle}
-          </h1>
-
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-            {dict.home.heroSubtitle}
-          </p>
-
-          <div className="mt-9 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:w-auto sm:flex-row sm:justify-center">
-            <Link
-              href={`/${locale}/shop`}
-              className="inline-flex items-center justify-center rounded-full bg-[var(--primary)] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-12px_rgba(14,120,44,0.55)] transition hover:bg-[var(--button-hover)]"
-            >
-              {dict.home.shopNow}
-            </Link>
-            <Link
-              href={`/${locale}/categories`}
-              className="inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-white px-7 py-3.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
-            >
-              {dict.home.exploreCategories}
-            </Link>
-          </div>
-
-          <p className="mt-10 text-xs font-medium uppercase tracking-[0.16em] text-[var(--sun)]">
-            {BRAND.tagline}
-          </p>
-        </div>
-      </section>
+      <ShopBannerSlider locale={locale} banners={banners} fallback={staticHero} />
 
       {/* Category icon strip */}
       <section className="border-y border-[var(--border)] bg-[var(--cream)]/50">

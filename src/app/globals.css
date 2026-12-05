@@ -116,7 +116,6 @@ h4 {
 @media (max-width: 800px) {
   .new-container {
     padding: 0 16px;
-    overflow-x: clip;
   }
 }
 
