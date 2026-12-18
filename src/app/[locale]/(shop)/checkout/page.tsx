@@ -1,19 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  CreditCard,
+  Lock,
+  MapPin,
+  ShoppingBag,
+  Truck,
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useShop } from "@/contexts/ShopContext";
+import { useToast } from "@/contexts/ToastContext";
 import { useLocaleDict } from "@/lib/i18n/useLocaleDict";
 import { formatInr } from "@/services/commerce.service";
+import { getMediaUrl } from "@/lib/utils";
 import * as addressService from "@/services/address.service";
 import * as orderService from "@/services/order.service";
 import * as paymentService from "@/services/payment.service";
 import RequireAuth from "@/components/shop/account/RequireAuth";
-import OrderTotals from "@/components/shop/account/OrderTotals";
 import AddressForm, { formatAddressLines } from "@/components/shop/account/AddressForm";
-import { Alert, cardClass, inputClass } from "@/components/shop/account/FormField";
 import type {
   Address,
   CheckoutQuote,
@@ -21,14 +29,17 @@ import type {
   PaymentCheckout,
   PaymentMethod,
 } from "@/types/customer";
+import styles from "./checkout.module.css";
 
 const DEFAULT_PAYMENT_METHODS: PaymentMethod[] = ["cod", "upi", "card", "netbanking"];
 const ONLINE_METHODS: PaymentMethod[] = ["upi", "card", "netbanking"];
 const DELIVERY_OPTIONS: DeliveryOption[] = ["standard", "express"];
+const COUPON_PATTERN = /^[A-Za-z0-9]{3,20}$/;
 
 function CheckoutFlow() {
   const { locale, dict } = useLocaleDict();
   const router = useRouter();
+  const { toast } = useToast();
   const { user } = useAuth();
   const { cart, couponCode, applyCoupon, removeCoupon, refreshCart, cartLoading, pincode } = useShop();
 
@@ -44,7 +55,10 @@ function CheckoutFlow() {
   const [quoteError, setQuoteError] = useState("");
 
   const [couponInput, setCouponInput] = useState("");
-  const [couponMessage, setCouponMessage] = useState<{ kind: "error" | "success"; text: string } | null>(null);
+  const [couponMessage, setCouponMessage] = useState<{ kind: "error" | "success"; text: string } | null>(
+    null,
+  );
+  const [couponFieldError, setCouponFieldError] = useState<string | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
 
   const [placing, setPlacing] = useState(false);
@@ -77,7 +91,6 @@ function CheckoutFlow() {
     void loadAddresses();
   }, [loadAddresses]);
 
-  // Quote depends on address, delivery option, coupon and cart contents
   const cartSignature = cart.map((item) => `${item.variant_id}:${item.quantity}`).join("|");
   useEffect(() => {
     if (!cartSignature) return;
@@ -163,17 +176,34 @@ function CheckoutFlow() {
     }
   };
 
+  const validateCoupon = (raw: string) => {
+    const code = raw.trim();
+    if (!code) return dict.cart.couponRequired;
+    if (!COUPON_PATTERN.test(code)) return dict.cart.couponInvalid;
+    return null;
+  };
+
   const onApplyCoupon = async () => {
-    const code = couponInput.trim();
-    if (!code) return;
+    const validationError = validateCoupon(couponInput);
+    if (validationError) {
+      setCouponFieldError(validationError);
+      setCouponMessage({ kind: "error", text: validationError });
+      toast({ title: validationError, tone: "error" });
+      return;
+    }
+    const code = couponInput.trim().toUpperCase();
+    setCouponFieldError(null);
     setCouponBusy(true);
     setCouponMessage(null);
     try {
       await applyCoupon(code);
       setCouponInput("");
       setCouponMessage({ kind: "success", text: dict.cart.couponApplied });
+      toast({ title: dict.cart.couponApplied, description: code, tone: "success" });
     } catch (err) {
-      setCouponMessage({ kind: "error", text: err instanceof Error ? err.message : dict.common.error });
+      const text = err instanceof Error ? err.message : dict.common.error;
+      setCouponMessage({ kind: "error", text });
+      toast({ title: dict.common.error, description: text, tone: "error" });
     } finally {
       setCouponBusy(false);
     }
@@ -184,8 +214,11 @@ function CheckoutFlow() {
     setCouponMessage(null);
     try {
       await removeCoupon();
+      toast({ title: dict.cart.removeCoupon, tone: "info" });
     } catch (err) {
-      setCouponMessage({ kind: "error", text: err instanceof Error ? err.message : dict.common.error });
+      const text = err instanceof Error ? err.message : dict.common.error;
+      setCouponMessage({ kind: "error", text });
+      toast({ title: dict.common.error, description: text, tone: "error" });
     } finally {
       setCouponBusy(false);
     }
@@ -195,9 +228,15 @@ function CheckoutFlow() {
     setError("");
     if (!addressId) {
       setError(dict.checkout.pleaseSelectAddress);
+      toast({ title: dict.checkout.pleaseSelectAddress, tone: "error" });
       return;
     }
-    // reuse the same key for retries of an identical order, new key if anything changed
+    if (!payment) {
+      setError(dict.checkout.pleaseSelectPayment);
+      toast({ title: dict.checkout.pleaseSelectPayment, tone: "error" });
+      return;
+    }
+
     const signature = [addressId, delivery, payment, cartSignature, couponCode || ""].join("#");
     if (idempotency.current.signature !== signature) {
       idempotency.current = { signature, key: orderService.newIdempotencyKey() };
@@ -231,81 +270,125 @@ function CheckoutFlow() {
       await refreshCart();
       router.push(`/${locale}/account/orders/${order.order_id}?placed=1`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : dict.common.error);
+      const message = err instanceof Error ? err.message : dict.common.error;
+      setError(message);
+      toast({ title: dict.common.error, description: message, tone: "error" });
       setPlacing(false);
     }
   };
 
+  const items = quote?.items.length ? quote.items : cart;
+  const payable = quote?.totals.total ?? items.reduce((sum, item) => sum + item.selling_price * item.quantity, 0);
+  const canPlace = Boolean(addressId && payment && quote && !quoteLoading && !placing);
+  const placeLabel = placing
+    ? ONLINE_METHODS.includes(payment)
+      ? dict.checkout.paying
+      : dict.checkout.placing
+    : ONLINE_METHODS.includes(payment)
+      ? dict.checkout.paySecurely
+      : dict.checkout.placeOrder;
+
   if (placed) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-[var(--muted)] sm:px-6">
-        {dict.common.loading}
+      <div className={styles.page}>
+        <div className={styles.inner}>
+          <p className={styles.loadingCenter}>{dict.common.loading}</p>
+        </div>
       </div>
     );
   }
 
   if (cart.length === 0) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-semibold">{dict.checkout.title}</h1>
-        <p className="mt-4 text-[var(--muted)]">{cartLoading ? dict.common.loading : dict.cart.empty}</p>
-        <Link href={`/${locale}/shop`} className="btn-primary mt-6 inline-flex">
-          {dict.cart.continue}
-        </Link>
+      <div className={styles.page}>
+        <div className={styles.inner}>
+          <header className={styles.header}>
+            <div className={styles.copy}>
+              <p className={styles.eyebrow}>{dict.nav.cart}</p>
+              <h1 className={styles.title}>{dict.checkout.title}</h1>
+            </div>
+            <Link href={`/${locale}/cart`} className={styles.ghostLink}>
+              {dict.checkout.backToCart}
+            </Link>
+          </header>
+          <div className={styles.empty}>
+            <span className={styles.emptyIcon}>
+              <ShoppingBag className="h-7 w-7" strokeWidth={1.75} />
+            </span>
+            <h2 className={styles.emptyTitle}>
+              {cartLoading ? dict.common.loading : dict.checkout.emptyTitle}
+            </h2>
+            {!cartLoading ? <p className={styles.emptyText}>{dict.cart.empty}</p> : null}
+            <div className={styles.emptyActions}>
+              <Link href={`/${locale}/shop`} className={styles.primaryBtn}>
+                {dict.cart.continue}
+              </Link>
+              <Link href={`/${locale}/cart`} className={styles.ghostLink}>
+                {dict.checkout.backToCart}
+              </Link>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  const items = quote?.items.length ? quote.items : cart;
-  const totalsLabels = {
-    subtotal: dict.cart.subtotal,
-    discount: dict.cart.discount,
-    delivery: dict.cart.delivery,
-    tax: dict.cart.tax,
-    total: dict.cart.total,
-    free: dict.cart.free,
-    currency: dict.common.currency,
-  };
-  const optionClass = (active: boolean) =>
-    `flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-sm transition ${
-      active ? "border-[var(--primary)] bg-[var(--surface)]" : "border-[var(--border)] bg-white"
-    }`;
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-3xl font-semibold">{dict.checkout.title}</h1>
-      <p className="mt-2 text-[var(--muted)]">{dict.checkout.subtitle}</p>
-      {pincode ? (
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          {dict.nav.pincode}: {pincode}
-        </p>
-      ) : null}
+    <div className={styles.page}>
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <div className={styles.copy}>
+            <p className={styles.eyebrow}>{dict.checkout.secureCheckout}</p>
+            <h1 className={styles.title}>{dict.checkout.title}</h1>
+            <p className={styles.subtitle}>{dict.checkout.subtitle}</p>
+            {pincode ? (
+              <p className={styles.meta}>
+                {dict.nav.pincode}: {pincode}
+              </p>
+            ) : null}
+          </div>
+          <Link href={`/${locale}/cart`} className={styles.ghostLink}>
+            {dict.checkout.backToCart}
+          </Link>
+        </header>
 
-      {error ? (
-        <div className="mt-6">
-          <Alert>{error}</Alert>
+        <div className={styles.steps} aria-label={dict.checkout.title}>
+          <div className={`${styles.step} ${addressId ? styles.stepDone : ""}`}>
+            <span className={styles.stepNum}>1</span>
+            <span className={styles.stepLabel}>{dict.checkout.stepAddress}</span>
+          </div>
+          <div className={`${styles.step} ${styles.stepDone}`}>
+            <span className={styles.stepNum}>2</span>
+            <span className={styles.stepLabel}>{dict.checkout.stepDelivery}</span>
+          </div>
+          <div className={`${styles.step} ${payment ? styles.stepDone : ""}`}>
+            <span className={styles.stepNum}>3</span>
+            <span className={styles.stepLabel}>{dict.checkout.stepPayment}</span>
+          </div>
+          <div className={`${styles.step} ${canPlace ? styles.stepDone : ""}`}>
+            <span className={styles.stepNum}>4</span>
+            <span className={styles.stepLabel}>{dict.checkout.stepReview}</span>
+          </div>
         </div>
-      ) : null}
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem]">
-        <div className="space-y-6">
-          {/* Address */}
-          <section className={cardClass}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-semibold">{dict.checkout.address}</h2>
-              {!showAddressForm ? (
-                <button
-                  type="button"
-                  className="text-sm font-medium text-[var(--primary)] hover:underline"
-                  onClick={() => setShowAddressForm(true)}
-                >
-                  {dict.checkout.addAddress}
-                </button>
-              ) : null}
-            </div>
+        {error ? <div className={`${styles.alert} ${styles.alertError}`}>{error}</div> : null}
 
-            {showAddressForm ? (
-              <div className="mt-4">
+        <div className={styles.layout}>
+          <div className={styles.stack}>
+            <section className={styles.panel}>
+              <div className={styles.panelHead}>
+                <h2 className={styles.panelTitle}>
+                  <MapPin className="h-4 w-4" strokeWidth={2} />
+                  {dict.checkout.address}
+                </h2>
+                {!showAddressForm ? (
+                  <button type="button" className={styles.textBtn} onClick={() => setShowAddressForm(true)}>
+                    {dict.checkout.addAddress}
+                  </button>
+                ) : null}
+              </div>
+
+              {showAddressForm ? (
                 <AddressForm
                   defaultName={user?.name}
                   defaultPhone={user?.phone}
@@ -314,198 +397,310 @@ function CheckoutFlow() {
                   onSaved={async (saved) => {
                     setShowAddressForm(false);
                     await loadAddresses(saved?.address_id);
+                    toast({ title: dict.checkout.addAddress, tone: "success" });
                   }}
                 />
-              </div>
-            ) : addressesLoading ? (
-              <p className="mt-4 text-sm text-[var(--muted)]">{dict.common.loading}</p>
-            ) : addresses.length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--muted)]">{dict.checkout.noAddress}</p>
-            ) : (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={dict.checkout.selectAddress}>
-                {addresses.map((address) => (
-                  <label key={address.address_id} className={optionClass(addressId === address.address_id)}>
-                    <input
-                      type="radio"
-                      name="address"
-                      checked={addressId === address.address_id}
-                      onChange={() => setAddressId(address.address_id)}
-                      className="mt-1 accent-[var(--primary)]"
-                    />
-                    <span className="leading-relaxed">
-                      {address.is_default ? (
-                        <span className="mb-1 block text-xs font-semibold text-[var(--primary)]">
-                          {dict.addresses.default}
+              ) : addressesLoading ? (
+                <p className={styles.muted}>{dict.common.loading}</p>
+              ) : addresses.length === 0 ? (
+                <p className={styles.muted}>{dict.checkout.noAddress}</p>
+              ) : (
+                <div className={styles.options} role="radiogroup" aria-label={dict.checkout.selectAddress}>
+                  {addresses.map((address) => {
+                    const active = addressId === address.address_id;
+                    return (
+                      <label
+                        key={address.address_id}
+                        className={`${styles.option} ${active ? styles.optionActive : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="address"
+                          checked={active}
+                          onChange={() => setAddressId(address.address_id)}
+                        />
+                        <span className={styles.radio} aria-hidden />
+                        <span className={styles.optionBody}>
+                          {address.is_default ? (
+                            <span className={styles.defaultBadge}>{dict.addresses.default}</span>
+                          ) : null}
+                          {formatAddressLines(address).map((line, index) =>
+                            index === 0 ? (
+                              <span key={index} className={styles.optionTitle}>
+                                {line}
+                              </span>
+                            ) : (
+                              <span key={index} className={styles.optionDesc}>
+                                {line}
+                              </span>
+                            ),
+                          )}
                         </span>
-                      ) : null}
-                      {formatAddressLines(address).map((line, index) => (
-                        <span key={index} className={`block ${index === 0 ? "font-semibold" : ""}`}>
-                          {line}
-                        </span>
-                      ))}
-                    </span>
-                  </label>
-                ))}
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!showAddressForm && addresses.length > 0 ? (
+                <Link href={`/${locale}/account/addresses`} className={styles.manageLink}>
+                  {dict.checkout.manageAddresses}
+                </Link>
+              ) : null}
+            </section>
+
+            <section className={styles.panel}>
+              <div className={styles.panelHead}>
+                <h2 className={styles.panelTitle}>
+                  <Truck className="h-4 w-4" strokeWidth={2} />
+                  {dict.checkout.deliveryOption}
+                </h2>
               </div>
-            )}
-            {!showAddressForm && addresses.length > 0 ? (
-              <Link
-                href={`/${locale}/account/addresses`}
-                className="mt-3 inline-block text-xs text-[var(--muted)] hover:text-[var(--primary)]"
-              >
-                {dict.checkout.manageAddresses}
-              </Link>
-            ) : null}
-          </section>
+              <div className={styles.options} role="radiogroup">
+                {DELIVERY_OPTIONS.map((option) => {
+                  const active = delivery === option;
+                  return (
+                    <label
+                      key={option}
+                      className={`${styles.option} ${active ? styles.optionActive : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="delivery"
+                        checked={active}
+                        onChange={() => setDelivery(option)}
+                      />
+                      <span className={styles.radio} aria-hidden />
+                      <span className={styles.optionBody}>
+                        <span className={styles.optionTitle}>{dict.checkout[option]}</span>
+                        <span className={styles.optionDesc}>
+                          {option === "standard" ? dict.checkout.standardDesc : dict.checkout.expressDesc}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </section>
 
-          {/* Delivery option */}
-          <section className={cardClass}>
-            <h2 className="font-semibold">{dict.checkout.deliveryOption}</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup">
-              {DELIVERY_OPTIONS.map((option) => (
-                <label key={option} className={optionClass(delivery === option)}>
-                  <input
-                    type="radio"
-                    name="delivery"
-                    checked={delivery === option}
-                    onChange={() => setDelivery(option)}
-                    className="mt-1 accent-[var(--primary)]"
-                  />
-                  <span>
-                    <span className="block font-semibold">{dict.checkout[option]}</span>
-                    <span className="block text-[var(--muted)]">
-                      {option === "standard" ? dict.checkout.standardDesc : dict.checkout.expressDesc}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </section>
+            <section className={styles.panel}>
+              <div className={styles.panelHead}>
+                <h2 className={styles.panelTitle}>
+                  <CreditCard className="h-4 w-4" strokeWidth={2} />
+                  {dict.checkout.paymentMethod}
+                </h2>
+              </div>
+              <div className={styles.options} role="radiogroup">
+                {availableMethods.map((method) => {
+                  const active = payment === method;
+                  return (
+                    <label
+                      key={method}
+                      className={`${styles.option} ${active ? styles.optionActive : ""}`}
+                    >
+                      <input
+                        type="radio"
+                        name="payment"
+                        checked={active}
+                        onChange={() => setPayment(method)}
+                      />
+                      <span className={styles.radio} aria-hidden />
+                      <span className={styles.optionBody}>
+                        <span className={styles.optionTitle}>{dict.checkout[method]}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className={`${styles.alert} ${styles.alertInfo}`} style={{ marginTop: "0.85rem", marginBottom: 0 }}>
+                {dict.checkout.paymentNote}
+              </div>
+            </section>
+          </div>
 
-          {/* Payment method (display / selection only — no card data collected) */}
-          <section className={cardClass}>
-            <h2 className="font-semibold">{dict.checkout.paymentMethod}</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup">
-              {availableMethods.map((method) => (
-                <label key={method} className={optionClass(payment === method)}>
-                  <input
-                    type="radio"
-                    name="payment"
-                    checked={payment === method}
-                    onChange={() => setPayment(method)}
-                    className="mt-1 accent-[var(--primary)]"
-                  />
-                  <span className="font-semibold">{dict.checkout[method]}</span>
-                </label>
-              ))}
-            </div>
-            <div className="mt-4">
-              <Alert kind="info">{dict.checkout.paymentNote}</Alert>
-            </div>
-          </section>
-        </div>
+          <aside className={styles.summary}>
+            <h2 className={styles.panelTitle}>{dict.checkout.summary}</h2>
 
-        {/* Summary */}
-        <aside className="h-fit space-y-5 lg:sticky lg:top-40">
-          <section className={cardClass}>
-            <h2 className="font-semibold">{dict.checkout.summary}</h2>
-            <div className="mt-4 space-y-3">
+            <div className={styles.payable}>
+              <div>
+                <p className={styles.payableLabel}>{dict.checkout.payableNow}</p>
+                <p className={styles.payableValue}>{formatInr(payable, dict.common.currency)}</p>
+              </div>
+              <span className={styles.secure}>
+                <Lock className="h-3.5 w-3.5" strokeWidth={2.2} />
+                {dict.checkout.secureCheckout}
+              </span>
+            </div>
+
+            <p className={styles.itemsTitle}>{dict.checkout.itemsInOrder}</p>
+            <div className={styles.itemList}>
               {items.map((item) => (
-                <div key={item.variant_id} className="flex items-start justify-between gap-3 text-sm">
-                  <span>
-                    {item.name}
-                    {item.unit_label ? ` · ${item.unit_label}` : ""} × {item.quantity}
-                  </span>
-                  <span className="font-medium">
+                <div key={item.variant_id} className={styles.item}>
+                  <div className={styles.itemThumb}>
+                    {item.image ? (
+                      <Image
+                        src={getMediaUrl(item.image)}
+                        alt={item.name}
+                        fill
+                        className={styles.itemImage}
+                        sizes="48px"
+                      />
+                    ) : null}
+                  </div>
+                  <div>
+                    <p className={styles.itemName}>{item.name}</p>
+                    <p className={styles.itemMeta}>
+                      {item.unit_label ? `${item.unit_label} · ` : ""}
+                      {dict.checkout.qty} {item.quantity}
+                    </p>
+                  </div>
+                  <p className={styles.itemTotal}>
                     {formatInr(item.selling_price * item.quantity, dict.common.currency)}
-                  </span>
+                  </p>
                 </div>
               ))}
             </div>
 
-            {/* Coupon */}
-            <div className="mt-5 border-t border-[var(--border)] pt-4">
+            <div className={styles.divider} />
+
+            <div className={styles.couponBlock}>
               {couponCode ? (
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="rounded-full bg-[var(--surface)] px-3 py-1 font-semibold text-[var(--primary)]">
-                    {couponCode}
+                <div className={styles.couponApplied}>
+                  <span>
+                    {dict.cart.couponApplied}: <span className={styles.couponCode}>{couponCode}</span>
                   </span>
                   <button
                     type="button"
+                    className={styles.removeBtn}
                     disabled={couponBusy}
                     onClick={onRemoveCoupon}
-                    className="text-red-600 hover:underline disabled:opacity-60"
                   >
                     {dict.cart.removeCoupon}
                   </button>
                 </div>
               ) : (
-                <div className="flex gap-2">
-                  <input
-                    aria-label={dict.cart.couponLabel}
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void onApplyCoupon();
-                      }
-                    }}
-                    placeholder={dict.cart.couponPlaceholder}
-                    className={`${inputClass} flex-1`}
-                  />
-                  <button
-                    type="button"
-                    disabled={couponBusy || !couponInput.trim()}
-                    onClick={onApplyCoupon}
-                    className="btn-outline disabled:opacity-60"
-                  >
-                    {dict.cart.applyCoupon}
-                  </button>
-                </div>
+                <>
+                  <div className={styles.couponForm}>
+                    <input
+                      aria-label={dict.cart.couponLabel}
+                      aria-invalid={Boolean(couponFieldError)}
+                      value={couponInput}
+                      onChange={(e) => {
+                        setCouponInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20));
+                        if (couponFieldError) setCouponFieldError(null);
+                      }}
+                      onBlur={() => {
+                        if (couponInput.trim()) setCouponFieldError(validateCoupon(couponInput));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void onApplyCoupon();
+                        }
+                      }}
+                      placeholder={dict.cart.couponPlaceholder}
+                      className={`${styles.couponInput} ${couponFieldError ? styles.couponInputInvalid : ""}`}
+                      maxLength={20}
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <button
+                      type="button"
+                      disabled={couponBusy || !couponInput.trim()}
+                      onClick={onApplyCoupon}
+                      className={styles.couponApply}
+                    >
+                      {dict.cart.applyCoupon}
+                    </button>
+                  </div>
+                  <p className={styles.hint}>{dict.cart.couponHint}</p>
+                </>
               )}
-              {couponMessage ? (
-                <p className={`mt-2 text-xs ${couponMessage.kind === "error" ? "text-red-600" : "text-green-700"}`}>
-                  {couponMessage.text}
+              {couponFieldError || couponMessage ? (
+                <p
+                  className={`${styles.couponMsg} ${
+                    couponFieldError || couponMessage?.kind === "error" ? styles.couponErr : styles.couponOk
+                  }`}
+                >
+                  {couponFieldError || couponMessage?.text}
                 </p>
               ) : null}
             </div>
 
-            <div className="mt-5 border-t border-[var(--border)] pt-4">
+            <div className={`${styles.totals} ${quoteLoading ? styles.quoteBusy : ""}`}>
               {quoteError ? (
-                <Alert>
+                <div className={`${styles.alert} ${styles.alertError}`}>
                   {dict.checkout.quoteError} {quoteError}
-                </Alert>
-              ) : quote ? (
-                <div className={quoteLoading ? "opacity-60" : ""}>
-                  <OrderTotals totals={quote.totals} labels={totalsLabels} />
                 </div>
+              ) : quote ? (
+                <>
+                  <div className={styles.totalRow}>
+                    <span>{dict.cart.subtotal}</span>
+                    <span>{formatInr(quote.totals.subtotal, dict.common.currency)}</span>
+                  </div>
+                  {quote.totals.discount > 0 ? (
+                    <div className={`${styles.totalRow} ${styles.totalDiscount}`}>
+                      <span>{dict.cart.discount}</span>
+                      <span>− {formatInr(quote.totals.discount, dict.common.currency)}</span>
+                    </div>
+                  ) : null}
+                  <div className={styles.totalRow}>
+                    <span>{dict.cart.delivery}</span>
+                    <span>
+                      {quote.totals.delivery_charges > 0
+                        ? formatInr(quote.totals.delivery_charges, dict.common.currency)
+                        : dict.cart.free}
+                    </span>
+                  </div>
+                  {quote.totals.tax > 0 ? (
+                    <div className={styles.totalRow}>
+                      <span>{dict.cart.tax}</span>
+                      <span>{formatInr(quote.totals.tax, dict.common.currency)}</span>
+                    </div>
+                  ) : null}
+                  <div className={`${styles.totalRow} ${styles.totalGrand}`}>
+                    <span>{dict.cart.total}</span>
+                    <span>{formatInr(quote.totals.total, dict.common.currency)}</span>
+                  </div>
+                </>
               ) : (
-                <p className="text-sm text-[var(--muted)]">{dict.common.loading}</p>
+                <p className={styles.muted}>{dict.common.loading}</p>
               )}
+              {quoteLoading ? <p className={styles.hint}>{dict.checkout.quoteUpdating}</p> : null}
             </div>
 
-            <button
-              type="button"
-              disabled={placing || quoteLoading || !addressId || !quote}
-              onClick={onPlaceOrder}
-              className="btn-primary mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {placing
-                ? ONLINE_METHODS.includes(payment)
-                  ? dict.checkout.paying
-                  : dict.checkout.placing
-                : ONLINE_METHODS.includes(payment)
-                  ? dict.checkout.paySecurely
-                  : dict.checkout.placeOrder}
-            </button>
-            <p className="mt-3 text-xs text-[var(--muted)]">{dict.checkout.note}</p>
-          </section>
+            <p className={styles.note}>{dict.checkout.note}</p>
 
-          <Link href={`/${locale}/cart`} className="btn-outline w-full">
-            {dict.checkout.backToCart}
-          </Link>
-        </aside>
+            <div className={styles.summaryActions}>
+              <button
+                type="button"
+                disabled={!canPlace}
+                onClick={onPlaceOrder}
+                className={styles.placeBtn}
+              >
+                {placeLabel}
+              </button>
+              <Link href={`/${locale}/cart`} className={styles.ghostLink}>
+                {dict.checkout.backToCart}
+              </Link>
+            </div>
+          </aside>
+        </div>
+
+        <div className={styles.mobileBar}>
+          <div className={styles.mobileBarMeta}>
+            <p className={styles.mobileBarLabel}>{dict.checkout.payableNow}</p>
+            <p className={styles.mobileBarTotal}>{formatInr(payable, dict.common.currency)}</p>
+          </div>
+          <button
+            type="button"
+            disabled={!canPlace}
+            onClick={onPlaceOrder}
+            className={styles.placeBtn}
+          >
+            {placeLabel}
+          </button>
+        </div>
       </div>
     </div>
   );

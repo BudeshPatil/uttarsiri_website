@@ -1,0 +1,269 @@
+.card {
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgb(14 120 44 / 10%);
+  border-radius: 22px;
+  background: #fff;
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(14 120 44 / 22%);
+  box-shadow: 0 22px 40px -28px rgb(15 36 24 / 40%);
+}
+
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, #f7faf7 0%, #eef5f0 55%, #f8f3e8 100%);
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 480ms var(--ease);
+}
+
+.card:hover .image {
+  transform: scale(1.05);
+}
+
+.mediaFallback {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(14 120 44 / 45%);
+}
+
+.wishBtn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #6b7c71;
+  box-shadow: 0 8px 18px -12px rgb(15 36 24 / 45%);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.wishBtn:hover {
+  color: #0e782c;
+  transform: scale(1.04);
+}
+
+.wishBtnActive {
+  color: #c2410c;
+}
+
+.wishBtnActive:hover {
+  color: #9a3412;
+}
+
+.badgeRow {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: calc(100% - 3.5rem);
+}
+
+.badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 0.28rem 0.55rem;
+  background: rgb(15 36 24 / 78%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badgeSale {
+  background: #0e782c;
+}
+
+.badgeOut {
+  background: #b91c1c;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem 0.95rem 1rem;
+}
+
+.brand {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(0.92rem, 2.4vw, 1.02rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.title:hover {
+  color: var(--primary);
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.footer {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+}
+
+.price {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: #0e782c;
+  font-variant-numeric: tabular-nums;
+}
+
+.mrp {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.stockIn {
+  color: #15803d;
+}
+
+.stockOut {
+  color: #b91c1c;
+}
+
+.cartBtn {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: #0e782c;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+}
+
+.cartBtn:hover:not(:disabled) {
+  background: #0c6a27;
+  transform: translateY(-1px);
+}
+
+.cartBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 479px) {
+  .body {
+    padding: 0.75rem 0.7rem 0.85rem;
+    gap: 0.4rem;
+  }
+
+  .cartBtn {
+    min-height: 36px;
+    font-size: 0.72rem;
+  }
+
+  .price {
+    font-size: 0.95rem;
+  }
+
+  .wishBtn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .image,
+  .wishBtn,
+  .cartBtn {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .card:hover .image {
+    transform: none;
+  }
+}

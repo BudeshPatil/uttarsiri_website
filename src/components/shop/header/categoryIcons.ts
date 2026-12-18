@@ -6,8 +6,8 @@ import {
   Flame,
   Landmark,
   LayoutGrid,
+  Leaf,
   Nut,
-  Sparkles,
   UtensilsCrossed,
   Wheat,
 } from "lucide-react";
@@ -28,7 +28,7 @@ export function iconForCategory(category: Category): LucideIcon {
   if (/oil|seed|groundnut|sesame/.test(hay)) return Nut;
   if (/spice|chilli|turmeric|masala/.test(hay)) return Flame;
   if (/sweet|peda|girmit/.test(hay)) return Candy;
-  if (/chutney/.test(hay)) return Sparkles;
+  if (/chutney/.test(hay)) return Leaf;
   if (/north|karnataka|special|nk/.test(hay)) return Landmark;
   if (/traditional|food|sandige|hurigalu/.test(hay)) return UtensilsCrossed;
   return FALLBACK;

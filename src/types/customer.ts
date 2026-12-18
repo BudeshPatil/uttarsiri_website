@@ -25,6 +25,13 @@ export type RegisterInput = {
   phone: string;
   password: string;
   preferred_language?: PreferredLanguage;
+  otp: string;
+};
+
+export type SendRegistrationOtpInput = {
+  name: string;
+  email: string;
+  phone: string;
 };
 
 export type ProfileUpdateInput = {

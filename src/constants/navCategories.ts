@@ -8,7 +8,7 @@ import {
   Flame,
   UtensilsCrossed,
   Candy,
-  Sparkles,
+  Leaf,
 } from "lucide-react";
 
 export type NavCategory = {
@@ -89,7 +89,7 @@ export const NAV_CATEGORIES: NavCategory[] = [
     slug: "chutney-powders",
     labelKey: "chutney",
     labelEn: "Chutney",
-    icon: Sparkles,
+    icon: Leaf,
     match: ["chutney"],
   },
 ];

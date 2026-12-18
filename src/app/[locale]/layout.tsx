@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ShopProvider } from "@/contexts/ShopContext";
+import { ToastProvider } from "@/contexts/ToastContext";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 
 export default async function LocaleLayout({
@@ -16,11 +17,13 @@ export default async function LocaleLayout({
 
   return (
     <AuthProvider>
-      <ShopProvider>
-        <div lang={locale} className="flex min-h-full flex-1 flex-col">
-          {children}
-        </div>
-      </ShopProvider>
+      <ToastProvider>
+        <ShopProvider>
+          <div lang={locale} className="flex min-h-full flex-1 flex-col">
+            {children}
+          </div>
+        </ShopProvider>
+      </ToastProvider>
     </AuthProvider>
   );
 }

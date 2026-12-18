@@ -18,7 +18,7 @@ type AuthContextValue = {
   isAuthenticated: boolean;
   /** true until the initial session check has finished */
   authLoading: boolean;
-  login: (email: string, password: string) => Promise<CustomerUser>;
+  login: (identifier: string, password: string) => Promise<CustomerUser>;
   register: (input: RegisterInput) => Promise<CustomerUser>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<CustomerUser | null>;
@@ -62,8 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const payload = await authService.login(email, password);
+  const login = useCallback(async (identifier: string, password: string) => {
+    const payload = await authService.login(identifier, password);
     setUser(payload.user);
     return payload.user;
   }, []);

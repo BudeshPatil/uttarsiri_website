@@ -6,11 +6,11 @@ export const SITE = {
   tagline: "Freshness Delivered to Your Doorstep",
   description:
     "Traditional grains, millets, pulses, flours, spices and regional specialities from North Karnataka — delivered to your home.",
-  email: "hello@uttarsiri.com",
-  phone: "+91 9999999999",
-  whatsappDisplay: "+91 99999 99999",
+  email: "uttarsiri@gmail.com",
+  phone: "+91 6363325487",
+  whatsappDisplay: "+91 63633 25487",
   address: "North Karnataka, India",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "916363325487",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:5104",
   hours: {
     weekdays: "Monday – Saturday: 9:00 AM – 7:00 PM",

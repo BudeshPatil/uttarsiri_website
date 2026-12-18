@@ -13,6 +13,9 @@ import {
 } from "react";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/contexts/ToastContext";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import * as cartService from "@/services/cart.service";
 import type { CartItem, LocalizedProduct, ProductVariant } from "@/types/commerce";
 import type { CartTotals, ServerCart } from "@/types/customer";
@@ -76,8 +79,11 @@ const errorMessage = (error: unknown) =>
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const params = useParams();
-  const lang = String(params?.locale || "en");
+  const rawLang = String(params?.locale || "en");
+  const lang: Locale = isLocale(rawLang) ? rawLang : "en";
+  const dict = getDictionary(lang);
   const { isAuthenticated, authLoading } = useAuth();
+  const { toast } = useToast();
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<LocalizedProduct[]>([]);
@@ -200,20 +206,32 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     try {
       const result = (await mutation()) ?? (await cartService.getServerCart(lang));
       applyServerCart(result);
+      return true;
     } catch (error) {
-      setCartError(errorMessage(error));
+      const message = errorMessage(error);
+      setCartError(message);
+      toast({ title: dict.toast.cartError, description: message, tone: "error" });
+      return false;
     } finally {
       setCartLoading(false);
     }
   };
 
   const addToCart = async (product: LocalizedProduct, variant: ProductVariant, quantity = 1) => {
+    const productName = product.name || product.name_en;
     if (isAuthenticated) {
-      await runServerMutation(async () => {
+      const ok = await runServerMutation(async () => {
         await cartService.addServerItem(variant.variant_id, quantity);
         // refetch so the cart is localized with product name/image
         return null;
       });
+      if (ok) {
+        toast({
+          title: dict.toast.addedToCart,
+          description: productName,
+          tone: "success",
+        });
+      }
       return;
     }
     startTransition(() => {
@@ -232,7 +250,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
             product_id: product.product_id,
             variant_id: variant.variant_id,
             product_slug: product.product_slug,
-            name: product.name || product.name_en,
+            name: productName,
             image: product.product_images?.[0],
             unit_label: `${variant.weight} ${variant.unit}`,
             selling_price: Number(variant.selling_price) || 0,
@@ -241,14 +259,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         ];
       });
     });
+    toast({
+      title: dict.toast.addedToCart,
+      description: productName,
+      tone: "success",
+    });
   };
 
   const updateQty = async (variantId: string, quantity: number) => {
     if (isAuthenticated) {
-      await runServerMutation(async () => {
+      const ok = await runServerMutation(async () => {
         if (quantity <= 0) return cartService.removeServerItem(variantId);
         return cartService.updateServerItem(variantId, quantity);
       });
+      if (ok && quantity <= 0) toast({ title: dict.toast.removedFromCart, tone: "success" });
       return;
     }
     setCart((prev) =>
@@ -256,14 +280,17 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         .map((item) => (item.variant_id === variantId ? { ...item, quantity } : item))
         .filter((item) => item.quantity > 0),
     );
+    if (quantity <= 0) toast({ title: dict.toast.removedFromCart, tone: "success" });
   };
 
   const removeFromCart = async (variantId: string) => {
     if (isAuthenticated) {
-      await runServerMutation(() => cartService.removeServerItem(variantId));
+      const ok = await runServerMutation(() => cartService.removeServerItem(variantId));
+      if (ok) toast({ title: dict.toast.removedFromCart, tone: "success" });
       return;
     }
     setCart((prev) => prev.filter((item) => item.variant_id !== variantId));
+    toast({ title: dict.toast.removedFromCart, tone: "success" });
   };
 
   const applyCoupon = async (code: string) => {
@@ -279,10 +306,16 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   };
 
   const toggleWishlist = (product: LocalizedProduct) => {
+    const exists = wishlist.some((item) => item.product_id === product.product_id);
+    const productName = product.name || product.name_en;
     setWishlist((prev) => {
-      const exists = prev.some((item) => item.product_id === product.product_id);
       if (exists) return prev.filter((item) => item.product_id !== product.product_id);
       return [...prev, product];
+    });
+    toast({
+      title: exists ? dict.toast.removedFromWishlist : dict.toast.addedToWishlist,
+      description: productName,
+      tone: "info",
     });
   };
 
@@ -292,7 +325,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     cart,
     wishlist,
     pincode,
-    cartCount: cart.reduce((sum, item) => sum + item.quantity, 0),
+    cartCount: cart.length,
     addToCart,
     updateQty,
     removeFromCart,

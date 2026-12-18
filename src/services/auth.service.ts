@@ -18,13 +18,22 @@ function persist(payload: AuthPayload): AuthPayload {
   return payload;
 }
 
+export async function sendRegistrationOtp(input: {
+  name: string;
+  email: string;
+  phone: string;
+}): Promise<{ email: string; expiresMinutes: number }> {
+  const res = await api.post("/auth/customer/send-otp", input);
+  return unwrap<{ email: string; expiresMinutes: number }>(res);
+}
+
 export async function registerCustomer(input: RegisterInput): Promise<AuthPayload> {
   const res = await api.post("/auth/customer/register", input);
   return persist(unwrap<AuthPayload>(res));
 }
 
-export async function login(email: string, password: string): Promise<AuthPayload> {
-  const res = await api.post("/auth/login", { email, password });
+export async function login(identifier: string, password: string): Promise<AuthPayload> {
+  const res = await api.post("/auth/login", { identifier, password });
   return persist(unwrap<AuthPayload>(res));
 }
 
@@ -57,5 +66,14 @@ export async function updateMe(input: ProfileUpdateInput): Promise<CustomerUser>
   return data.user ?? (await getMe());
 }
 
-const authService = { registerCustomer, login, logout, forgotPassword, resetPassword, getMe, updateMe };
+const authService = {
+  sendRegistrationOtp,
+  registerCustomer,
+  login,
+  logout,
+  forgotPassword,
+  resetPassword,
+  getMe,
+  updateMe,
+};
 export default authService;
