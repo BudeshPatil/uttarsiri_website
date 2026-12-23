@@ -19,6 +19,7 @@ type AuthContextValue = {
   /** true until the initial session check has finished */
   authLoading: boolean;
   login: (identifier: string, password: string) => Promise<CustomerUser>;
+  applySession: (user: CustomerUser) => void;
   register: (input: RegisterInput) => Promise<CustomerUser>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<CustomerUser | null>;
@@ -68,6 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return payload.user;
   }, []);
 
+  const applySession = useCallback((nextUser: CustomerUser) => {
+    setUser(nextUser);
+  }, []);
+
   const register = useCallback(async (input: RegisterInput) => {
     const payload = await authService.registerCustomer(input);
     setUser(payload.user);
@@ -105,12 +110,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       authLoading,
       login,
+      applySession,
       register,
       logout,
       refreshProfile,
       updateProfile,
     }),
-    [user, authLoading, login, register, logout, refreshProfile, updateProfile],
+    [user, authLoading, login, applySession, register, logout, refreshProfile, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

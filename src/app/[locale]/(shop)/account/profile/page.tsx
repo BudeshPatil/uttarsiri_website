@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocaleDict } from "@/lib/i18n/useLocaleDict";
 import RequireAuth from "@/components/shop/account/RequireAuth";
 import { Alert, Field, cardClass, inputClass } from "@/components/shop/account/FormField";
+import LinkedSocialAccounts from "@/components/shop/account/LinkedSocialAccounts";
 import type { CustomerUser, PreferredLanguage } from "@/types/customer";
 
 const PHONE_RE = /^\d{10}$/;
@@ -103,6 +104,9 @@ function ProfileForm({ user }: { user: CustomerUser }) {
           {saving ? dict.profile.saving : dict.profile.save}
         </button>
       </form>
+      <Suspense fallback={null}>
+        <LinkedSocialAccounts />
+      </Suspense>
     </div>
   );
 }

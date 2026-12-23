@@ -15,6 +15,7 @@ import {
 } from "@/lib/phone";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { Alert } from "@/components/shop/account/FormField";
+import SocialLoginButtons from "@/components/shop/auth/SocialLoginButtons";
 import styles from "./login.module.css";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,6 +40,15 @@ function LoginForm() {
   useEffect(() => {
     if (!authLoading && isAuthenticated && !submitting) router.replace(next);
   }, [authLoading, isAuthenticated, submitting, next, router]);
+
+  useEffect(() => {
+    const socialError = search.get("social_error");
+    if (!socialError) return;
+    if (socialError === "cancelled") setFormError(dict.auth.socialCancelled);
+    else if (socialError === "blocked") setFormError(dict.auth.socialBlocked);
+    else if (socialError === "conflict") setFormError(search.get("message") || dict.auth.socialConflict);
+    else setFormError(search.get("message") || dict.auth.socialFailed);
+  }, [search, dict.auth.socialCancelled, dict.auth.socialBlocked, dict.auth.socialConflict, dict.auth.socialFailed]);
 
   const onIdentifierChange = (value: string) => {
     if (looksLikePhoneInput(value) || (!value.includes("@") && /^\d/.test(value.trim()))) {
@@ -174,6 +184,8 @@ function LoginForm() {
           <div className={styles.divider} aria-hidden>
             or
           </div>
+
+          <SocialLoginButtons nextPath={next} />
 
           <p className={styles.footerNote}>{dict.auth.noAccount}</p>
           <Link href={registerHref} className={styles.secondaryBtn}>

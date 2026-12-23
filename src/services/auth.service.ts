@@ -55,6 +55,24 @@ export async function resetPassword(token: string, password: string): Promise<vo
   await api.post("/auth/reset-password", { token, password });
 }
 
+export async function exchangeSocialTicket(ticket: string): Promise<AuthPayload> {
+  const res = await api.post("/auth/social/exchange", { ticket });
+  return persist(unwrap<AuthPayload>(res));
+}
+
+export async function listSocialLinks(): Promise<Array<{ provider: string; provider_email?: string | null }>> {
+  const res = await api.get("/auth/social/links");
+  return unwrap<{ links: Array<{ provider: string; provider_email?: string | null }> }>(res).links || [];
+}
+
+export async function startSocialLink(
+  provider: "google" | "facebook",
+  locale: string,
+): Promise<{ url: string }> {
+  const res = await api.post(`/auth/social/${provider}/link`, { locale });
+  return unwrap<{ url: string }>(res);
+}
+
 export async function getMe(): Promise<CustomerUser> {
   const res = await api.get("/auth/me");
   return unwrap<{ user: CustomerUser }>(res).user;
@@ -75,5 +93,8 @@ const authService = {
   resetPassword,
   getMe,
   updateMe,
+  exchangeSocialTicket,
+  listSocialLinks,
+  startSocialLink,
 };
 export default authService;

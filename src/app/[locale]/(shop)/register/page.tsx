@@ -10,6 +10,7 @@ import { safeNext } from "@/lib/format";
 import { sendRegistrationOtp } from "@/services/auth.service";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { Alert, Field } from "@/components/shop/account/FormField";
+import SocialLoginButtons from "@/components/shop/auth/SocialLoginButtons";
 import { isValidIndianMobile, normalizeIndianPhone } from "@/lib/phone";
 import type { PreferredLanguage } from "@/types/customer";
 import styles from "./register.module.css";
@@ -252,6 +253,7 @@ function RegisterForm() {
                   {submitting ? dict.auth.sendingOtp : dict.auth.continueToOtp}
                 </button>
               </form>
+              <SocialLoginButtons nextPath={next} />
             </>
           ) : (
             <>
