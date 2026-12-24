@@ -23,15 +23,15 @@ export async function renderOgImage({ eyebrow, title, footer }: OgImageOptions) 
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "#0f2418",
+          background: "#334b35",
           backgroundImage:
-            "radial-gradient(circle at 18% 20%, rgba(196,163,90,0.35), transparent 42%), radial-gradient(circle at 88% 10%, rgba(14,120,44,0.55), transparent 40%)",
+            "radial-gradient(circle at 18% 20%, rgba(241,207,105,0.35), transparent 42%), radial-gradient(circle at 88% 10%, rgba(109,140,84,0.55), transparent 40%)",
           color: "#ffffff",
           fontFamily: "serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", fontSize: 42, fontWeight: 700, color: "#b7e4c0" }}>
+          <div style={{ display: "flex", fontSize: 42, fontWeight: 700, color: "#f1cf69" }}>
             {SITE.name}
           </div>
           <div
@@ -75,7 +75,7 @@ export async function renderOgImage({ eyebrow, title, footer }: OgImageOptions) 
             {footer ?? "Grains · Millets · Pulses · Regional specialities"}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, color: "#ffffff", fontWeight: 600 }}>
-            <div style={{ display: "flex", width: 14, height: 14, borderRadius: 999, background: "#c4a35a" }} />
+            <div style={{ display: "flex", width: 14, height: 14, borderRadius: 999, background: "#f1cf69" }} />
             {host}
           </div>
         </div>

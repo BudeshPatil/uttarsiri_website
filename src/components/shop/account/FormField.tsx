@@ -1,9 +1,9 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 export const inputClass =
-  "w-full rounded-full border border-[var(--border)] bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[var(--primary)] focus:ring-2 focus:ring-green-100";
+  "input w-full rounded-[10px] border border-[var(--border)] bg-[var(--input-bg)] px-4 py-3 text-sm outline-none transition focus:border-[var(--primary)] focus:bg-white focus:shadow-[var(--focus-ring)]";
 
-export const cardClass = "rounded-2xl border border-[var(--border)] bg-white p-5 sm:p-6";
+export const cardClass = "rounded-[18px] border border-[var(--border)] bg-white p-5 sm:p-6";
 
 type FieldProps = {
   label: string;
@@ -39,11 +39,11 @@ export function Alert({
 }) {
   const styles = {
     error: "border-red-200 bg-red-50 text-red-800",
-    success: "border-green-200 bg-green-50 text-green-800",
+    success: "border-[rgb(109_140_84_/_28%)] bg-[rgb(109_140_84_/_10%)] text-[var(--primary)]",
     info: "border-amber-200 bg-amber-50 text-amber-900",
   }[kind];
   return (
-    <div role={kind === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm ${styles}`}>
+    <div role={kind === "error" ? "alert" : "status"} className={`rounded-[10px] border px-4 py-3 text-sm ${styles}`}>
       {children}
     </div>
   );

@@ -13,7 +13,7 @@
   min-height: 44px;
   padding: 0.65rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 10px;
   background: #fff;
   color: var(--foreground);
   font-size: 0.875rem;
@@ -23,8 +23,8 @@
 }
 
 .btn:hover:not(:disabled) {
-  border-color: #0e782c;
-  background: rgb(14 120 44 / 4%);
+  border-color: var(--primary);
+  background: rgb(51 75 53 / 4%);
 }
 
 .btn:disabled {

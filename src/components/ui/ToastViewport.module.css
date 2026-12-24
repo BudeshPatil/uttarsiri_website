@@ -28,7 +28,7 @@
   pointer-events: auto;
   overflow: hidden;
   padding: 0.85rem 0.9rem;
-  border: 1px solid rgb(14 120 44 / 14%);
+  border: 1px solid rgb(51 75 53 / 14%);
   border-radius: 16px;
   background: #fff;
   box-shadow:
@@ -38,7 +38,7 @@
 }
 
 .success {
-  border-color: rgb(14 120 44 / 22%);
+  border-color: rgb(51 75 53 / 22%);
 }
 
 .error {
@@ -46,7 +46,7 @@
 }
 
 .info {
-  border-color: rgb(14 120 44 / 16%);
+  border-color: rgb(51 75 53 / 16%);
 }
 
 .icon {
@@ -60,8 +60,8 @@
 }
 
 .success .icon {
-  background: rgb(14 120 44 / 10%);
-  color: #0e782c;
+  background: rgb(51 75 53 / 10%);
+  color: var(--primary);
 }
 
 .error .icon {
@@ -70,8 +70,8 @@
 }
 
 .info .icon {
-  background: rgb(14 120 44 / 8%);
-  color: #0e782c;
+  background: rgb(51 75 53 / 8%);
+  color: var(--primary);
 }
 
 .copy {

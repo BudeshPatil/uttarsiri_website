@@ -6,9 +6,9 @@
   justify-content: center;
   padding: clamp(1rem, 4vw, 2.5rem);
   background:
-    radial-gradient(circle at 12% 18%, rgb(232 163 23 / 14%), transparent 38%),
-    radial-gradient(circle at 88% 8%, rgb(14 120 44 / 12%), transparent 34%),
-    linear-gradient(180deg, #f8f3e8 0%, #ffffff 55%, #f3f7f4 100%);
+    radial-gradient(circle at 12% 18%, rgb(241 207 105 / 14%), transparent 38%),
+    radial-gradient(circle at 88% 8%, rgb(51 75 53 / 12%), transparent 34%),
+    linear-gradient(180deg, var(--cream) 0%, #ffffff 55%, var(--surface) 100%);
   overflow: hidden;
 }
 
@@ -18,7 +18,7 @@
   width: min(48vw, 420px);
   aspect-ratio: 1;
   border-radius: 999px;
-  background: rgb(14 120 44 / 8%);
+  background: rgb(51 75 53 / 8%);
   filter: blur(10px);
   pointer-events: none;
 }
@@ -35,7 +35,7 @@
 
 .panel {
   width: 100%;
-  border: 1px solid rgb(14 120 44 / 12%);
+  border: 1px solid rgb(51 75 53 / 12%);
   border-radius: 28px;
   background: rgb(255 255 255 / 92%);
   backdrop-filter: blur(12px);
@@ -53,8 +53,8 @@
   margin-bottom: 0.85rem;
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid rgb(14 120 44 / 14%);
-  background: rgb(14 120 44 / 6%);
+  border: 1px solid rgb(51 75 53 / 14%);
+  background: rgb(51 75 53 / 6%);
   color: var(--primary);
   font-size: 11px;
   font-weight: 700;
@@ -99,8 +99,8 @@
 .input {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: 10px;
+  background: var(--input-bg);
   padding: 0.7rem 1rem;
   font-size: 0.875rem;
   outline: none;
@@ -108,8 +108,8 @@
 }
 
 .input:focus {
-  border-color: rgb(14 120 44 / 45%);
-  box-shadow: 0 0 0 4px rgb(14 120 44 / 12%);
+  border-color: rgb(51 75 53 / 45%);
+  box-shadow: 0 0 0 4px rgb(51 75 53 / 12%);
 }
 
 .inputError {
@@ -123,8 +123,8 @@
 .passwordInput {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: 10px;
+  background: var(--input-bg);
   padding: 0.7rem 3rem 0.7rem 1rem;
   font-size: 0.875rem;
   outline: none;
@@ -132,8 +132,8 @@
 }
 
 .passwordInput:focus {
-  border-color: rgb(14 120 44 / 45%);
-  box-shadow: 0 0 0 4px rgb(14 120 44 / 12%);
+  border-color: rgb(51 75 53 / 45%);
+  box-shadow: 0 0 0 4px rgb(51 75 53 / 12%);
 }
 
 .passwordInputError {
@@ -183,19 +183,19 @@
   width: 100%;
   margin-top: 0.15rem;
   border: 0;
-  border-radius: 999px;
-  background: #0e782c;
+  border-radius: 10px;
+  background: var(--primary);
   color: #fff;
   font-size: 0.92rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 14px 30px -14px rgb(14 120 44 / 55%);
+  box-shadow: 0 14px 30px -14px rgb(51 75 53 / 55%);
   transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
 
 .primaryBtn:hover:not(:disabled) {
-  background: #0c6a27;
+  background: var(--button-hover);
   transform: translateY(-1px);
 }
 
@@ -211,7 +211,7 @@
   min-height: 46px;
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 10px;
   background: #fff;
   color: var(--foreground);
   font-size: 0.9rem;

@@ -21,7 +21,7 @@ export default function SubcategoryNav({
       {allHref && allLabel ? (
         <Link
           href={allHref}
-          className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+          className={`shrink-0 rounded-[10px] px-4 py-2 text-sm font-semibold transition ${
             !activeSlug || activeSlug === allHref.split("/").pop()
               ? "bg-[var(--primary)] text-white"
               : "border border-[var(--border)] bg-white text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
@@ -36,7 +36,7 @@ export default function SubcategoryNav({
           <Link
             key={child.category_id}
             href={`/${locale}/categories/${child.category_slug}`}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+            className={`shrink-0 rounded-[10px] px-4 py-2 text-sm font-semibold transition ${
               active
                 ? "bg-[var(--primary)] text-white"
                 : "border border-[var(--border)] bg-white text-[var(--foreground)] hover:border-[var(--primary)] hover:text-[var(--primary)]"

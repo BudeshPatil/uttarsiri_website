@@ -59,7 +59,7 @@ export default async function CategoriesPage({ params }: { params: Promise<{ loc
                         <Link
                           key={child.category_id}
                           href={`/${locale}/categories/${child.category_slug}`}
-                          className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                          className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
                         >
                           {child.name || child.name_en}
                         </Link>

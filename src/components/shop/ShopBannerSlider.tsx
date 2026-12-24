@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Keyboard, A11y } from "swiper/modules";
 import type { Swiper as SwiperType } from "swiper";
@@ -34,9 +34,10 @@ function resolveHref(url: string | undefined, locale: Locale) {
 function BannerMedia({ banner, priority = false }: { banner: Banner; priority?: boolean }) {
   const desk = desktopImage(banner);
   const mob = mobileImage(banner);
+  const [mobileFailed, setMobileFailed] = useState(false);
   if (!desk && !mob) return <div className={styles.media} />;
 
-  const hasMobileVariant = Boolean(mob && desk && mob !== desk);
+  const hasMobileVariant = Boolean(mob && desk && mob !== desk && !mobileFailed);
 
   return (
     <div className={styles.media}>
@@ -44,7 +45,7 @@ function BannerMedia({ banner, priority = false }: { banner: Banner; priority?: 
         <>
           <Image
             src={getMediaUrl(desk)}
-            alt={banner.title || "Banner"}
+            alt=""
             fill
             priority={priority}
             sizes="100vw"
@@ -52,17 +53,18 @@ function BannerMedia({ banner, priority = false }: { banner: Banner; priority?: 
           />
           <Image
             src={getMediaUrl(mob)}
-            alt={banner.title || "Banner"}
+            alt=""
             fill
             priority={priority}
             sizes="100vw"
             className={`${styles.image} md:hidden`}
+            onError={() => setMobileFailed(true)}
           />
         </>
       ) : (
         <Image
           src={getMediaUrl(desk || mob)}
-          alt={banner.title || "Banner"}
+          alt=""
           fill
           priority={priority}
           sizes="100vw"
@@ -74,44 +76,170 @@ function BannerMedia({ banner, priority = false }: { banner: Banner; priority?: 
   );
 }
 
+function LeafMark() {
+  return (
+    <svg className={styles.leaf} viewBox="0 0 64 64" aria-hidden="true">
+      <path
+        d="M33 58c1-16 8-27 22-34-3 14-2 24 4 32-10 2-18 2-26 2z"
+        fill="currentColor"
+      />
+      <path
+        d="M30 56C18 48 10 36 12 18c12 6 20 16 22 30-2 4-3 6-4 8z"
+        fill="currentColor"
+      />
+      <path d="M31 58c-1-14 1-28 8-40" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    </svg>
+  );
+}
+
+function isLatinCopy(value: string) {
+  return !/[\u0900-\u097F\u0C80-\u0CFF]/.test(value);
+}
+
+function SlideCopy({
+  kicker,
+  titleLead,
+  title,
+  description,
+  buttonText,
+  href,
+  external,
+  headingLevel,
+}: {
+  kicker?: string;
+  titleLead?: string;
+  title: string;
+  description?: string;
+  buttonText: string;
+  href: string;
+  external?: boolean;
+  headingLevel: "h1" | "h2";
+}) {
+  const Heading = headingLevel;
+  const latin = isLatinCopy(`${titleLead || ""} ${title}`);
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  const lastWord = words.pop() || title;
+  const leadingWords = words.join(" ");
+
+  return (
+    <div className={styles.content}>
+      <div className={styles.contentInner}>
+        {kicker ? (
+          <p className={styles.kicker}>
+            <span>{kicker}</span>
+          </p>
+        ) : null}
+        <Heading className={`${styles.title} ${latin ? styles.titleScript : styles.titleLocal}`}>
+          {titleLead ? <span className={styles.titleLine}>{titleLead}</span> : null}
+          <span className={styles.titleLine}>
+            {leadingWords ? `${leadingWords} ` : null}
+            <span className={styles.titleTail}>
+              {latin ? <LeafMark /> : null}
+              {lastWord}
+            </span>
+          </span>
+        </Heading>
+        {description ? <p className={styles.description}>{description}</p> : null}
+        <div className={styles.buttonBox}>
+          {external ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" className={styles.cta}>
+              {buttonText}
+            </a>
+          ) : (
+            <Link href={href} className={styles.cta}>
+              {buttonText}
+            </Link>
+          )}
+          <Image
+            src="/main-slider__button-arrow.webp"
+            alt=""
+            width={130}
+            height={89}
+            className={styles.arrow}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function bannerCopy(
+  banner: Banner,
+  fallback: { kicker: string; titleLead: string; title: string; description: string },
+) {
+  const title = banner.title.replace(/\s+/g, " ").trim();
+  const subtitle = banner.subtitle?.replace(/\s+/g, " ").trim() || "";
+  const description = (banner.description || "")
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+  const descriptionKey = description.replace(/\s+/g, " ");
+  const usable =
+    Boolean(title) &&
+    Boolean(subtitle) &&
+    Boolean(description) &&
+    subtitle !== title &&
+    descriptionKey !== title &&
+    descriptionKey !== subtitle;
+
+  if (!usable) return fallback;
+
+  const lines = banner.title.split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const welcome = title.match(/^(welcome to)\s+(.+)$/i);
+  if (lines.length > 1) {
+    return {
+      kicker: subtitle,
+      titleLead: lines[0],
+      title: lines.slice(1).join(" "),
+      description,
+    };
+  }
+  if (welcome) {
+    return {
+      kicker: subtitle,
+      titleLead: welcome[1],
+      title: welcome[2],
+      description,
+    };
+  }
+  return {
+    kicker: subtitle,
+    titleLead: "",
+    title,
+    description,
+  };
+}
+
 export default function ShopBannerSlider({
   banners,
   locale,
-  fallback,
+  ctaFallback,
+  copyFallback,
 }: {
   banners: Banner[];
   locale: Locale;
-  fallback?: React.ReactNode;
+  ctaFallback: string;
+  copyFallback: { kicker: string; titleLead: string; title: string; description: string };
 }) {
   const sorted = useMemo(
-    () =>
-      [...(banners || [])].sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
-      ),
+    () => [...(banners || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
     [banners],
   );
 
   const [swiper, setSwiper] = useState<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  if (!sorted.length) {
-    return fallback ? <>{fallback}</> : null;
-  }
+  if (!sorted.length) return null;
 
   const multi = sorted.length > 1;
-  const active = sorted[activeIndex] ?? sorted[0];
-  const prevBanner = sorted[(activeIndex - 1 + sorted.length) % sorted.length];
-  const nextBanner = sorted[(activeIndex + 1) % sorted.length];
-  const counter = `${String(activeIndex + 1).padStart(2, "0")} / ${String(sorted.length).padStart(2, "0")}`;
 
   const go = (index: number) => {
     if (!swiper) return;
     if (multi) swiper.slideToLoop(index);
     else swiper.slideTo(index);
   };
-
-  const ctaHref = resolveHref(active.link_url, locale);
-  const ctaExternal = active.link_target === "_blank";
 
   return (
     <section className={styles.section} aria-roledescription="carousel" aria-label="Promotional banners">
@@ -121,144 +249,69 @@ export default function ShopBannerSlider({
           effect="fade"
           fadeEffect={{ crossFade: true }}
           onSwiper={setSwiper}
-          onSlideChange={(s) => setActiveIndex(s.realIndex)}
-          autoplay={multi ? { delay: 5600, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
-          speed={850}
+          onSlideChange={(instance) => setActiveIndex(instance.realIndex)}
+          autoplay={multi ? { delay: 7000, disableOnInteraction: false, pauseOnMouseEnter: true } : false}
+          speed={900}
           loop={multi}
           keyboard={{ enabled: true }}
           className={styles.swiper}
         >
-          {sorted.map((banner, index) => (
-            <SwiperSlide key={banner.banner_id} className={styles.slide}>
-              <BannerMedia banner={banner} priority={index === 0} />
-            </SwiperSlide>
-          ))}
+          {sorted.map((banner, index) => {
+            const href = resolveHref(banner.link_url, locale) || `/${locale}/shop`;
+            const copy = bannerCopy(banner, copyFallback);
+            return (
+              <SwiperSlide key={banner.banner_id} className={styles.slide}>
+                <BannerMedia banner={banner} priority={index === 0} />
+                <SlideCopy
+                  kicker={copy.kicker}
+                  titleLead={copy.titleLead}
+                  title={copy.title}
+                  description={copy.description}
+                  buttonText={(banner.button_text || ctaFallback).trim()}
+                  href={href}
+                  external={Boolean(banner.link_url) && banner.link_target === "_blank"}
+                  headingLevel={index === 0 ? "h1" : "h2"}
+                />
+              </SwiperSlide>
+            );
+          })}
         </Swiper>
 
-        <div className={styles.content}>
-          <div className={styles.contentInner}>
-            <div className={styles.copyBlock}>
-              {active.subtitle ? <p className={styles.eyebrow}>{active.subtitle}</p> : null}
-              {active.title ? <h1 className={styles.title}>{active.title}</h1> : null}
-              {active.description ? <p className={styles.description}>{active.description}</p> : null}
-              {active.button_text && ctaHref ? (
-                ctaExternal ? (
-                  <a
-                    href={ctaHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.cta}
-                  >
-                    {active.button_text}
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                ) : (
-                  <Link href={ctaHref} className={styles.cta}>
-                    {active.button_text}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                )
-              ) : null}
-            </div>
-          </div>
-        </div>
-
         {multi ? (
-          <div className={styles.controls}>
-            <div className={styles.controlsInner}>
-              <div className={styles.navGroup}>
+          <>
+            <div className={styles.pagination} role="tablist" aria-label="Banner slides">
+              {sorted.map((banner, index) => (
                 <button
+                  key={banner.banner_id}
                   type="button"
-                  className={styles.navBtn}
-                  aria-label="Previous banner"
-                  onClick={() => swiper?.slidePrev()}
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-
-                <div className={styles.preview} aria-hidden>
-                  <span className={styles.previewThumb}>
-                    {desktopImage(prevBanner) ? (
-                      <Image
-                        src={getMediaUrl(desktopImage(prevBanner))}
-                        alt=""
-                        fill
-                        sizes="52px"
-                        className={styles.image}
-                      />
-                    ) : null}
-                  </span>
-                  <span className={styles.previewMeta}>
-                    <span className={styles.previewLabel}>Prev</span>
-                    <span className={styles.previewTitle}>{prevBanner.title}</span>
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.pager}>
-                <span className={styles.counter}>{counter}</span>
-                <div className={styles.thumbs} role="tablist" aria-label="Banner previews">
-                  {sorted.map((banner, index) => {
-                    const src = desktopImage(banner);
-                    if (!src) return null;
-                    return (
-                      <button
-                        key={banner.banner_id}
-                        type="button"
-                        role="tab"
-                        aria-label={`Preview slide ${index + 1}: ${banner.title}`}
-                        aria-selected={activeIndex === index}
-                        className={`${styles.thumb} ${activeIndex === index ? styles.thumbActive : ""}`}
-                        onClick={() => go(index)}
-                      >
-                        <Image src={getMediaUrl(src)} alt="" fill sizes="58px" className={styles.image} />
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className={styles.dots}>
-                  {sorted.map((banner, index) => (
-                    <button
-                      key={`dot-${banner.banner_id}`}
-                      type="button"
-                      aria-label={`Go to banner ${index + 1}`}
-                      className={`${styles.dot} ${activeIndex === index ? styles.dotActive : ""}`}
-                      onClick={() => go(index)}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className={styles.navGroup}>
-                <div className={styles.preview} aria-hidden>
-                  <span className={styles.previewMeta} style={{ paddingLeft: "0.45rem", textAlign: "right" }}>
-                    <span className={styles.previewLabel}>Next</span>
-                    <span className={styles.previewTitle}>{nextBanner.title}</span>
-                  </span>
-                  <span className={styles.previewThumb}>
-                    {desktopImage(nextBanner) ? (
-                      <Image
-                        src={getMediaUrl(desktopImage(nextBanner))}
-                        alt=""
-                        fill
-                        sizes="52px"
-                        className={styles.image}
-                      />
-                    ) : null}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.navBtn}
-                  aria-label="Next banner"
-                  onClick={() => swiper?.slideNext()}
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
+                  role="tab"
+                  aria-label={`Go to banner ${index + 1}`}
+                  aria-selected={activeIndex === index}
+                  className={`${styles.bullet} ${activeIndex === index ? styles.bulletActive : ""}`}
+                  onClick={() => go(index)}
+                />
+              ))}
             </div>
-          </div>
+
+            <div className={styles.nav}>
+              <button
+                type="button"
+                className={styles.navBtn}
+                aria-label="Previous banner"
+                onClick={() => swiper?.slidePrev()}
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                className={styles.navBtn}
+                aria-label="Next banner"
+                onClick={() => swiper?.slideNext()}
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </>
         ) : null}
       </div>
     </section>

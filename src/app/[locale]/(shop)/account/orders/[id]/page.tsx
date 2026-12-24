@@ -249,7 +249,7 @@ function OrderDetail() {
                           type="button"
                           disabled={cancelling}
                           onClick={onCancel}
-                          className="rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                          className="rounded-[10px] bg-red-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                         >
                           {dict.orders.cancelConfirm}
                         </button>

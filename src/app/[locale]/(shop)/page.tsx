@@ -1,10 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/shop/ProductCard";
 import ShopBannerSlider from "@/components/shop/ShopBannerSlider";
 import { TESTIMONIALS } from "@/constants/site";
-import { BRAND } from "@/constants/brand";
 import { NAV_CATEGORIES } from "@/constants/navCategories";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n/config";
@@ -48,55 +46,33 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const flat = flattenCategories(categoryTree);
   const roots = categoryTree.filter((category) => !category.parent_category_id);
 
-  const staticHero = (
-    <section className="shop-hero">
-      <Image
-        src={BRAND.logo.symbol512}
-        alt=""
-        width={512}
-        height={512}
-        className="shop-hero-mask"
-        aria-hidden
-        priority
-      />
-      <div className="new-container relative z-[1] flex min-h-[min(78vh,720px)] flex-col items-center justify-center pb-16 pt-12 text-center sm:pb-20 sm:pt-16">
-        <span className="inline-flex items-center rounded-full border border-[var(--border)] bg-white/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--foreground)] shadow-sm backdrop-blur">
-          North Karnataka · {BRAND.name}
-        </span>
-
-        <h1 className="mt-7 max-w-4xl font-display text-[clamp(2rem,6vw,3.75rem)] font-bold leading-[1.08] tracking-tight text-[var(--foreground)]">
-          {dict.home.heroTitle}
-        </h1>
-
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
-          {dict.home.heroSubtitle}
-        </p>
-
-        <div className="mt-9 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:w-auto sm:flex-row sm:justify-center">
-          <Link
-            href={`/${locale}/shop`}
-            className="inline-flex items-center justify-center rounded-full bg-[var(--primary)] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_30px_-12px_rgba(14,120,44,0.55)] transition hover:bg-[var(--button-hover)]"
-          >
-            {dict.home.shopNow}
-          </Link>
-          <Link
-            href={`/${locale}/categories`}
-            className="inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-white px-7 py-3.5 text-sm font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
-          >
-            {dict.home.exploreCategories}
-          </Link>
-        </div>
-
-        <p className="mt-10 text-xs font-medium uppercase tracking-[0.16em] text-[var(--sun)]">
-          {BRAND.tagline}
-        </p>
-      </div>
-    </section>
-  );
+  const sliderBanners =
+    banners.length > 0
+      ? banners
+      : [
+          {
+            banner_id: "home-fallback",
+            title: dict.home.heroTitle,
+            subtitle: dict.home.heroKicker,
+            description: dict.home.heroSubtitle,
+            button_text: dict.home.discoverMore,
+            link_url: `/${locale}/shop`,
+          },
+        ];
 
   return (
     <div className="bg-white">
-      <ShopBannerSlider locale={locale} banners={banners} fallback={staticHero} />
+      <ShopBannerSlider
+        locale={locale}
+        banners={sliderBanners}
+        ctaFallback={dict.home.discoverMore}
+        copyFallback={{
+          kicker: dict.home.heroKicker,
+          titleLead: dict.home.heroTitleLead,
+          title: dict.home.heroTitle,
+          description: dict.home.heroSubtitle,
+        }}
+      />
 
       {/* Category icon strip */}
       <section className="border-y border-[var(--border)] bg-[var(--cream)]/50">
@@ -148,7 +124,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <Link
                 key={category.category_id}
                 href={`/${locale}/categories/${category.category_slug}`}
-                className="group overflow-hidden rounded-[22px] border border-[var(--border)] bg-white transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(14,120,44,0.35)]"
+                className="group overflow-hidden rounded-[18px] border border-[var(--border)] bg-white transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)]"
               >
                 <div
                   className="aspect-[4/3] bg-cover bg-center"
@@ -202,10 +178,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {TESTIMONIALS.map((item) => (
               <blockquote
                 key={item.name}
-                className="rounded-[22px] border border-white/10 bg-white/5 p-5 backdrop-blur sm:p-6"
+                className="rounded-[18px] border border-white/10 bg-white/5 p-5 backdrop-blur sm:p-6"
               >
                 <p className="text-sm leading-relaxed text-white/85">“{item.quote}”</p>
-                <footer className="mt-4 text-sm font-semibold text-green-300">
+                <footer className="mt-4 text-sm font-semibold text-[var(--accent)]">
                   {item.name}
                   <span className="ml-2 font-normal text-white/50">{item.place}</span>
                 </footer>
@@ -243,7 +219,7 @@ function ProductRail({
           </Link>
         </div>
         {products.length === 0 ? (
-          <p className="rounded-[22px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--muted)]">
+          <p className="rounded-[18px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--muted)]">
             {dict.home.empty}
           </p>
         ) : (

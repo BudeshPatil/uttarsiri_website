@@ -1,11 +1,11 @@
 .page {
-  --ck-green: #0e782c;
+  --ck-green: var(--primary);
   --ck-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   min-height: 100%;
   padding-block: clamp(1rem, 3vw, 2rem) clamp(5.75rem, 14vw, 2.5rem);
   background:
-    radial-gradient(ellipse 70% 45% at 0% 0%, rgb(14 120 44 / 6%), transparent 55%),
-    radial-gradient(ellipse 55% 35% at 100% 5%, rgb(232 163 23 / 7%), transparent 48%),
+    radial-gradient(ellipse 70% 45% at 0% 0%, rgb(51 75 53 / 6%), transparent 55%),
+    radial-gradient(ellipse 55% 35% at 100% 5%, rgb(241 207 105 / 7%), transparent 48%),
     var(--surface);
 }
 
@@ -25,7 +25,7 @@
   gap: 0.75rem 1rem;
   margin-bottom: 0.85rem;
   padding: 0.9rem 1rem;
-  border: 1px solid rgb(14 120 44 / 12%);
+  border: 1px solid rgb(51 75 53 / 12%);
   border-radius: 18px;
   background: rgb(255 255 255 / 90%);
   backdrop-filter: blur(8px);
@@ -79,7 +79,7 @@
   gap: 0.4rem;
   min-height: 42px;
   padding: 0.6rem 1rem;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
@@ -108,12 +108,12 @@
   border: 0;
   background: var(--ck-green);
   color: #fff;
-  box-shadow: 0 12px 26px -14px rgb(14 120 44 / 55%);
+  box-shadow: 0 12px 26px -14px rgb(51 75 53 / 55%);
 }
 
 .primaryBtn:hover,
 .placeBtn:hover:not(:disabled) {
-  background: #0c6a27;
+  background: var(--button-hover);
   transform: translateY(-1px);
 }
 
@@ -137,7 +137,7 @@
   gap: 0.4rem;
   min-width: 0;
   padding: 0.55rem 0.55rem;
-  border: 1px solid rgb(14 120 44 / 10%);
+  border: 1px solid rgb(51 75 53 / 10%);
   border-radius: 12px;
   background: #fff;
 }
@@ -150,7 +150,7 @@
   width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: rgb(14 120 44 / 10%);
+  background: rgb(51 75 53 / 10%);
   color: var(--ck-green);
   font-size: 0.68rem;
   font-weight: 750;
@@ -198,9 +198,9 @@
 }
 
 .alertInfo {
-  border: 1px solid rgb(14 120 44 / 16%);
-  background: rgb(14 120 44 / 6%);
-  color: #14532d;
+  border: 1px solid rgb(51 75 53 / 16%);
+  background: rgb(51 75 53 / 6%);
+  color: var(--primary);
 }
 
 .layout {
@@ -222,7 +222,7 @@
 }
 
 .panel {
-  border: 1px solid rgb(14 120 44 / 12%);
+  border: 1px solid rgb(51 75 53 / 12%);
   border-radius: 18px;
   background: #fff;
   padding: 1rem;
@@ -290,7 +290,7 @@
   gap: 0.65rem;
   min-height: 100%;
   padding: 0.85rem 0.85rem;
-  border: 1px solid rgb(14 120 44 / 12%);
+  border: 1px solid rgb(51 75 53 / 12%);
   border-radius: 14px;
   background: #fff;
   cursor: pointer;
@@ -298,13 +298,13 @@
 }
 
 .option:hover {
-  border-color: rgb(14 120 44 / 28%);
+  border-color: rgb(51 75 53 / 28%);
 }
 
 .optionActive {
   border-color: var(--ck-green);
-  background: rgb(14 120 44 / 5%);
-  box-shadow: 0 0 0 1px rgb(14 120 44 / 18%);
+  background: rgb(51 75 53 / 5%);
+  box-shadow: 0 0 0 1px rgb(51 75 53 / 18%);
 }
 
 .option input {
@@ -318,7 +318,7 @@
   width: 18px;
   height: 18px;
   margin-top: 0.1rem;
-  border: 2px solid rgb(14 120 44 / 28%);
+  border: 2px solid rgb(51 75 53 / 28%);
   border-radius: 999px;
   background: #fff;
 }
@@ -354,7 +354,7 @@
   margin-bottom: 0.15rem;
   padding: 0.15rem 0.45rem;
   border-radius: 999px;
-  background: rgb(14 120 44 / 10%);
+  background: rgb(51 75 53 / 10%);
   color: var(--ck-green);
   font-size: 0.65rem;
   font-weight: 750;
@@ -379,11 +379,11 @@
   display: grid;
   gap: 0.85rem;
   padding: 1rem;
-  border: 1px solid rgb(14 120 44 / 12%);
+  border: 1px solid rgb(51 75 53 / 12%);
   border-radius: 18px;
   background:
-    radial-gradient(circle at 10% 0%, rgb(14 120 44 / 8%), transparent 42%),
-    radial-gradient(circle at 95% 8%, rgb(232 163 23 / 9%), transparent 38%),
+    radial-gradient(circle at 10% 0%, rgb(51 75 53 / 8%), transparent 42%),
+    radial-gradient(circle at 95% 8%, rgb(241 207 105 / 9%), transparent 38%),
     #fff;
 }
 
@@ -401,7 +401,7 @@
   gap: 0.75rem;
   padding: 0.7rem 0.8rem;
   border-radius: 12px;
-  background: rgb(14 120 44 / 6%);
+  background: rgb(51 75 53 / 6%);
 }
 
 .payableLabel {
@@ -451,7 +451,7 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 10px;
-  background: linear-gradient(160deg, #f7faf7, #eef5f0 55%, #f8f3e8);
+  background: linear-gradient(160deg, var(--surface), var(--cream) 55%, var(--cream));
 }
 
 .itemImage {
@@ -484,7 +484,7 @@
 
 .divider {
   height: 1px;
-  background: rgb(14 120 44 / 10%);
+  background: rgb(51 75 53 / 10%);
 }
 
 .couponBlock {
@@ -503,8 +503,8 @@
   min-height: 40px;
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
+  border-radius: 10px;
+  background: var(--input-bg);
   font-size: 0.84rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -513,7 +513,7 @@
 
 .couponInput:focus {
   border-color: var(--ck-green);
-  box-shadow: 0 0 0 3px rgb(14 120 44 / 12%);
+  box-shadow: 0 0 0 3px rgb(51 75 53 / 12%);
 }
 
 .couponInputInvalid {
@@ -524,7 +524,7 @@
   min-height: 40px;
   padding: 0.5rem 0.9rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--ck-green);
   color: #fff;
   font-size: 0.8rem;
@@ -550,7 +550,7 @@
   display: inline-flex;
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
-  background: rgb(14 120 44 / 10%);
+  background: rgb(51 75 53 / 10%);
   color: var(--ck-green);
   font-weight: 750;
 }
@@ -576,7 +576,7 @@
 }
 
 .couponOk {
-  color: #15803d;
+  color: var(--secondary);
   font-weight: 650;
 }
 
@@ -613,7 +613,7 @@
 .totalGrand {
   margin-top: 0.15rem;
   padding-top: 0.65rem;
-  border-top: 1px solid rgb(14 120 44 / 12%);
+  border-top: 1px solid rgb(51 75 53 / 12%);
   font-size: 1.02rem;
 }
 
@@ -652,11 +652,11 @@
   justify-items: center;
   gap: 0.75rem;
   padding: clamp(1.5rem, 5vw, 2.5rem) 1rem;
-  border: 1px dashed rgb(14 120 44 / 22%);
+  border: 1px dashed rgb(51 75 53 / 22%);
   border-radius: 20px;
   background:
-    radial-gradient(circle at 18% 18%, rgb(232 163 23 / 10%), transparent 40%),
-    radial-gradient(circle at 82% 12%, rgb(14 120 44 / 8%), transparent 36%),
+    radial-gradient(circle at 18% 18%, rgb(241 207 105 / 10%), transparent 40%),
+    radial-gradient(circle at 82% 12%, rgb(51 75 53 / 8%), transparent 36%),
     #fff;
   text-align: center;
 }
@@ -668,7 +668,7 @@
   width: 58px;
   height: 58px;
   border-radius: 18px;
-  background: rgb(14 120 44 / 8%);
+  background: rgb(51 75 53 / 8%);
   color: var(--ck-green);
 }
 
@@ -711,7 +711,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(14 120 44 / 14%);
+  border-top: 1px solid rgb(51 75 53 / 14%);
   background: rgb(255 255 255 / 96%);
   backdrop-filter: blur(10px);
   box-shadow: 0 -12px 30px -20px rgb(15 36 24 / 35%);

@@ -1,12 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Noto_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
+import {
+  Averia_Sans_Libre,
+  DM_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Kannada,
+  Shadows_Into_Light,
+} from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/constants/site";
 import { BRAND } from "@/constants/brand";
 import { SEO, organizationSchema, websiteSchema } from "@/lib/seo";
 import JsonLd from "@/components/seo/JsonLd";
 
-const body = Noto_Sans({
+const body = DM_Sans({
   variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -24,11 +30,17 @@ const hindi = Noto_Sans_Devanagari({
   weight: ["400", "500", "600", "700"],
 });
 
-/** Geometric sans that echoes the Uttar Siri wordmark (replaces Fraunces serif). */
-const display = Outfit({
-  variable: "--font-display",
+/** Agriox-inspired display face for English headings. */
+const display = Averia_Sans_Libre({
+  variable: "--font-averia",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "700"],
+});
+
+const script = Shadows_Into_Light({
+  variable: "--font-hand",
+  subsets: ["latin"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
@@ -85,7 +97,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: BRAND.colors.heritageGreen,
+  themeColor: BRAND.colors.forest,
   colorScheme: "light",
 };
 
@@ -93,7 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-IN"
-      className={`${body.variable} ${kannada.variable} ${hindi.variable} ${display.variable} h-full`}
+      className={`${body.variable} ${kannada.variable} ${hindi.variable} ${display.variable} ${script.variable} h-full`}
     >
       <head>
         <JsonLd data={[organizationSchema(), websiteSchema()]} />

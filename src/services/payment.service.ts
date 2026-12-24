@@ -164,7 +164,7 @@ export async function openRazorpayCheckout(
         order_id: payment.order_id,
         order_number: payment.order_number || "",
       },
-      theme: { color: opts.themeColor || "#0e782c" },
+      theme: { color: opts.themeColor || "#334b35" },
       handler: (response: Record<string, unknown>) => {
         resolve({
           razorpay_order_id: String(response.razorpay_order_id || payment.razorpay_order_id),

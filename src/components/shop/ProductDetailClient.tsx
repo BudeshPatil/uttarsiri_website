@@ -84,9 +84,9 @@ export default function ProductDetailClient({
                   key={variant.variant_id}
                   type="button"
                   onClick={() => setActiveVariant(variant)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                  className={`rounded-[10px] border px-4 py-2 text-sm font-medium transition ${
                     selected
-                      ? "border-[var(--primary)] bg-green-50 text-[var(--primary)]"
+                      ? "border-[var(--primary)] bg-[var(--surface)] text-[var(--primary)]"
                       : "border-[var(--border)] bg-white text-[var(--foreground)]"
                   }`}
                 >
@@ -110,7 +110,7 @@ export default function ProductDetailClient({
               </p>
             ) : null}
           </div>
-          <p className={`pb-1 text-sm font-medium ${inStock ? "text-green-700" : "text-red-600"}`}>
+          <p className={`pb-1 text-sm font-medium ${inStock ? "text-[var(--secondary)]" : "text-red-600"}`}>
             {inStock ? dict.shop.inStock : dict.shop.outOfStock}
           </p>
         </div>

@@ -81,7 +81,7 @@ export default function ShopCatalog({
               <select
                 value={categoryId}
                 onChange={(e) => updateQuery("category", e.target.value)}
-                className="min-w-[180px] rounded-full border border-[var(--border)] bg-white px-4 py-2.5 outline-none"
+                className="input min-w-[180px]"
               >
                 <option value="all">{dict.shop.allCategories}</option>
                 {categories.map((category) => (
@@ -100,7 +100,7 @@ export default function ShopCatalog({
                 setSort(e.target.value);
                 updateQuery("sort", e.target.value === "newest" ? "" : e.target.value);
               }}
-              className="min-w-[180px] rounded-full border border-[var(--border)] bg-white px-4 py-2.5 outline-none"
+              className="input min-w-[180px]"
             >
               <option value="newest">{dict.shop.sortNewest}</option>
               <option value="price-asc">{dict.shop.sortPriceAsc}</option>

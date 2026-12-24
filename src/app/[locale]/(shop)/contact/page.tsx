@@ -30,7 +30,7 @@ export default function ContactPage() {
         <form onSubmit={onSubmit} className="mt-8 space-y-4 rounded-2xl border border-[var(--border)] bg-white p-6">
           <label className="block text-sm font-medium">
             {dict.contact.formName}
-            <input required name="name" className="mt-1 w-full rounded-xl border border-[var(--border)] px-4 py-2.5" />
+            <input required name="name" className="input mt-1" />
           </label>
           <label className="block text-sm font-medium">
             {dict.contact.formEmail}
@@ -38,7 +38,7 @@ export default function ContactPage() {
               required
               type="email"
               name="email"
-              className="mt-1 w-full rounded-xl border border-[var(--border)] px-4 py-2.5"
+              className="input mt-1"
             />
           </label>
           <label className="block text-sm font-medium">
@@ -47,7 +47,7 @@ export default function ContactPage() {
               required
               name="message"
               rows={5}
-              className="mt-1 w-full rounded-xl border border-[var(--border)] px-4 py-2.5"
+              className="input mt-1"
             />
           </label>
           <button type="submit" className="btn-primary">

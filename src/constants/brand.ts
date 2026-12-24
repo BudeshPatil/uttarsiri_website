@@ -6,11 +6,13 @@ export const BRAND = {
   tagline: "Freshness Delivered to Your Doorstep",
   colors: {
     heritageGreen: "#0e782c",
-    deepGreen: "#267344",
-    harvestGold: "#e8a317",
-    sunOrange: "#f59e0b",
-    charcoal: "#14261a",
-    cream: "#f8f3e8",
+    forest: "#334b35",
+    deepGreen: "#334b35",
+    olive: "#6d8c54",
+    harvestGold: "#f1cf69",
+    sunOrange: "#f1cf69",
+    charcoal: "#334b35",
+    cream: "#f7f3e8",
   },
   logo: {
     /** White wordmark — use on dark surfaces */
