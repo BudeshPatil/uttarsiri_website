@@ -1,33 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import ProductCard from "@/components/shop/ProductCard";
+import ShopAbout from "@/components/shop/ShopAbout";
 import ShopBannerSlider from "@/components/shop/ShopBannerSlider";
+import ShopBestSellers from "@/components/shop/ShopBestSellers";
+import ShopBlogs from "@/components/shop/ShopBlogs";
+import ShopFeatures from "@/components/shop/ShopFeatures";
+import ShopServices from "@/components/shop/ShopServices";
+import ShopTestimonials from "@/components/shop/ShopTestimonials";
+import ShopVideo from "@/components/shop/ShopVideo";
 import { TESTIMONIALS } from "@/constants/site";
-import { NAV_CATEGORIES } from "@/constants/navCategories";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n/config";
-import { getMediaUrl } from "@/lib/utils";
-import { getPublicBanners } from "@/services/public.service";
-import { getPublicCategories, getPublicProducts } from "@/services/commerce.service";
-import type { Category } from "@/types/commerce";
+import { getPublicBanners, getPublicBlogs, getPublicServices } from "@/services/public.service";
+import { getPublicProducts } from "@/services/commerce.service";
 
 export const revalidate = 60;
-
-function flattenCategories(nodes: Category[]): Category[] {
-  return nodes.flatMap((node) => [node, ...flattenCategories(node.children || [])]);
-}
-
-function categoryLabel(
-  dict: ReturnType<typeof getDictionary>,
-  item: (typeof NAV_CATEGORIES)[number],
-) {
-  if (item.labelKey === "grains") return dict.home.grains;
-  if (item.labelKey === "pulses") return dict.home.pulses;
-  if (item.labelKey === "flour") return dict.home.flour;
-  if (item.labelKey === "chutney") return dict.home.chutney;
-  if (item.labelKey === "sweets") return dict.home.sweets;
-  return item.labelEn;
-}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: raw } = await params;
@@ -35,16 +21,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const locale = raw as Locale;
   const dict = getDictionary(locale);
 
-  const [{ items: categoryTree }, best, featured, latest, banners] = await Promise.all([
-    getPublicCategories(locale),
+  const [best, banners, services, blogs] = await Promise.all([
     getPublicProducts({ lang: locale, best_seller: true, limit: 8 }),
-    getPublicProducts({ lang: locale, featured: true, limit: 8 }),
-    getPublicProducts({ lang: locale, limit: 8 }),
     getPublicBanners(),
+    getPublicServices({ limit: "12" }),
+    getPublicBlogs({ limit: "3" }),
   ]);
-
-  const flat = flattenCategories(categoryTree);
-  const roots = categoryTree.filter((category) => !category.parent_category_id);
 
   const sliderBanners =
     banners.length > 0
@@ -66,170 +48,33 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         locale={locale}
         banners={sliderBanners}
         ctaFallback={dict.home.discoverMore}
-        copyFallback={{
-          kicker: dict.home.heroKicker,
-          titleLead: dict.home.heroTitleLead,
-          title: dict.home.heroTitle,
-          description: dict.home.heroSubtitle,
-        }}
       />
 
-      {/* Category icon strip */}
-      <section className="border-y border-[var(--border)] bg-[var(--cream)]/50">
-        <div className="new-container py-5">
-          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:justify-between sm:gap-3">
-            {NAV_CATEGORIES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.slug}
-                  href={`/${locale}/categories/${item.slug}`}
-                  className="group flex min-w-[4.75rem] flex-1 flex-col items-center gap-2 rounded-2xl px-2 py-2 transition hover:-translate-y-0.5 hover:bg-white"
-                >
-                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[var(--primary)] shadow-sm ring-1 ring-[var(--border)] transition group-hover:bg-[var(--primary)] group-hover:text-white group-hover:ring-[var(--primary)]">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="max-w-[5.5rem] truncate text-center text-[11px] font-semibold text-[var(--foreground)]">
-                    {categoryLabel(dict, item)}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <ShopFeatures copy={dict.home} />
 
-      {/* Categories grid */}
-      <section className="py-12 sm:py-16">
-        <div className="new-container">
-          <div className="mb-8 flex flex-col gap-2 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
-                {dict.home.categoriesTitle}
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-[var(--muted)] sm:text-base">
-                {dict.home.categoriesSubtitle}
-              </p>
-            </div>
-            <Link
-              href={`/${locale}/categories`}
-              className="text-sm font-semibold text-[var(--primary)]"
-            >
-              {dict.common.viewAll}
-            </Link>
-          </div>
+      <ShopAbout locale={locale} copy={dict.home} />
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {(roots.length ? roots : flat).slice(0, 8).map((category) => (
-              <Link
-                key={category.category_id}
-                href={`/${locale}/categories/${category.category_slug}`}
-                className="group overflow-hidden rounded-[18px] border border-[var(--border)] bg-white transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)]"
-              >
-                <div
-                  className="aspect-[4/3] bg-cover bg-center"
-                  style={{
-                    backgroundImage: category.image
-                      ? `linear-gradient(180deg, rgba(15,36,24,0.04), rgba(15,36,24,0.45)), url(${getMediaUrl(category.image)})`
-                      : "linear-gradient(135deg, #e8f5ec, #f7f1e4)",
-                  }}
-                />
-                <div className="p-3.5 sm:p-4">
-                  <h3 className="font-display text-sm font-semibold text-[var(--foreground)] transition group-hover:text-[var(--primary)] sm:text-base">
-                    {category.name || category.name_en}
-                  </h3>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ShopVideo locale={locale} copy={dict.home} />
 
-      <ProductRail
+      <ShopBestSellers locale={locale} dict={dict} products={best.items} />
+
+      <ShopTestimonials
+        kicker={dict.home.testimonialKicker}
+        title={dict.home.testimonialTitle}
+        prevLabel={dict.home.testimonialPrev}
+        nextLabel={dict.home.testimonialNext}
+        items={TESTIMONIALS}
+      />
+
+      <ShopServices
         locale={locale}
-        dict={dict}
-        title={dict.home.bestSellers}
-        products={best.items}
-        href={`/${locale}/shop?sort=best`}
-      />
-      <ProductRail
-        locale={locale}
-        dict={dict}
-        title={dict.home.specialOffers}
-        products={featured.items}
-        href={`/${locale}/offers`}
-        tone="surface"
-      />
-      <ProductRail
-        locale={locale}
-        dict={dict}
-        title={dict.home.newArrivals}
-        products={latest.items}
-        href={`/${locale}/shop`}
+        kicker={dict.home.servicesKicker}
+        title={dict.home.servicesTitle}
+        viewLabel={dict.home.serviceView}
+        services={services}
       />
 
-      <section className="relative overflow-hidden bg-[var(--navy)] py-14 text-white sm:py-16">
-        <div className="pointer-events-none absolute -right-10 top-0 h-56 w-56 rounded-full bg-[var(--sun)]/15 blur-3xl" />
-        <div className="new-container relative">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--sun)] sm:text-3xl">
-            {dict.home.testimonials}
-          </h2>
-          <div className="mt-8 grid gap-3 sm:gap-4 md:grid-cols-3">
-            {TESTIMONIALS.map((item) => (
-              <blockquote
-                key={item.name}
-                className="rounded-[18px] border border-white/10 bg-white/5 p-5 backdrop-blur sm:p-6"
-              >
-                <p className="text-sm leading-relaxed text-white/85">“{item.quote}”</p>
-                <footer className="mt-4 text-sm font-semibold text-[var(--accent)]">
-                  {item.name}
-                  <span className="ml-2 font-normal text-white/50">{item.place}</span>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ShopBlogs locale={locale} title={dict.home.blogsTitle} blogs={blogs} />
     </div>
-  );
-}
-
-function ProductRail({
-  locale,
-  dict,
-  title,
-  products,
-  href,
-  tone,
-}: {
-  locale: Locale;
-  dict: ReturnType<typeof getDictionary>;
-  title: string;
-  products: Awaited<ReturnType<typeof getPublicProducts>>["items"];
-  href: string;
-  tone?: "surface";
-}) {
-  return (
-    <section className={`py-12 sm:py-16 ${tone === "surface" ? "bg-[var(--surface)]" : ""}`}>
-      <div className="new-container">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{title}</h2>
-          <Link href={href} className="shrink-0 text-sm font-semibold text-[var(--primary)]">
-            {dict.common.viewAll}
-          </Link>
-        </div>
-        {products.length === 0 ? (
-          <p className="rounded-[18px] border border-dashed border-[var(--border)] bg-white px-6 py-10 text-center text-[var(--muted)]">
-            {dict.home.empty}
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {products.slice(0, 8).map((product) => (
-              <ProductCard key={product.product_id} product={product} locale={locale} dict={dict} />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
   );
 }

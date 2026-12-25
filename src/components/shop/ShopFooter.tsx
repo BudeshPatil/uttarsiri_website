@@ -31,6 +31,8 @@ export default function ShopFooter({
   const exploreLinks = [
     { href: `/${locale}/shop`, label: dict.nav.shop },
     { href: `/${locale}/categories`, label: dict.nav.categories },
+    { href: `/${locale}/services`, label: dict.nav.services },
+    { href: `/${locale}/blogs`, label: dict.nav.blogs },
     { href: `/${locale}/offers`, label: dict.nav.offers },
     { href: `/${locale}/about`, label: dict.nav.about },
     { href: `/${locale}/contact`, label: dict.nav.contact },
@@ -140,6 +142,20 @@ export default function ShopFooter({
               goLabel={dict.footer.go}
               thanks={dict.footer.newsletterThanks}
             />
+            <ul className={styles.payments} aria-label={dict.footer.payments}>
+              <li>
+                <img src="/images/payments/debit-card.svg" alt="Debit card" className={styles.paymentBadge} />
+              </li>
+              <li>
+                <img src="/images/payments/credit-card.svg" alt="Credit card" className={styles.paymentBadge} />
+              </li>
+              <li>
+                <img src="/images/payments/upi-logo.svg" alt="UPI" className={styles.paymentLogo} />
+              </li>
+              <li>
+                <img src="/images/payments/razorpay-logo.svg" alt="Razorpay" className={styles.paymentLogo} />
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -151,6 +167,18 @@ export default function ShopFooter({
           <p>
             © {dict.footer.copyright} {year} by {SITE.name}
           </p>
+          <ul className={styles.legalLinks}>
+            <li>
+              <Link href={`/${locale}/terms`} className={styles.legalLink}>
+                {dict.footer.terms}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/privacy`} className={styles.legalLink}>
+                {dict.footer.privacy}
+              </Link>
+            </li>
+          </ul>
           <ul className={styles.socials} aria-label="Social media">
             {SOCIAL_LINKS.map((link) => (
               <li key={link.platform}>

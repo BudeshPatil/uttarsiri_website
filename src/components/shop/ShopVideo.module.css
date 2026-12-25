@@ -1,0 +1,352 @@
+@font-face {
+  font-family: "agriox-icons";
+  src: url("/fonts/agriox-icomoon.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.section {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  padding: 140px 0 150px;
+}
+
+.bg {
+  position: absolute;
+  inset: -12% 0;
+  z-index: 0;
+  background: url("/images/video-one-bg.jpg") center center / cover no-repeat;
+  will-change: transform;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(51 75 53 / 60%);
+}
+
+.border {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 14.29%;
+  border-right: 1px solid rgb(255 255 255 / 10%);
+  pointer-events: none;
+}
+
+.borderTwo {
+  left: 14.29%;
+}
+
+.borderThree {
+  left: 28.59%;
+}
+
+.borderFour {
+  left: 42.88%;
+}
+
+.borderFive {
+  left: 57.17%;
+}
+
+.borderSix {
+  left: 71.46%;
+}
+
+.container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+.inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.leaf {
+  display: block;
+  width: 53px;
+  height: 22px;
+  margin-bottom: 11px;
+}
+
+.title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.cta {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 61px;
+  padding: 18px 50px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 300ms linear;
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 10px;
+  background: rgb(51 75 53 / 15%);
+  border-radius: 10px 0 0 10px;
+  transition: width 700ms ease, background-color 700ms ease;
+}
+
+.cta:hover {
+  color: #ffffff;
+}
+
+.cta:hover::before {
+  width: 100%;
+  border-radius: 0;
+  background: var(--primary);
+}
+
+.right {
+  width: 245px;
+  padding-top: 50px;
+}
+
+.playWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.play {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  height: 100px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: transparent;
+  color: #ffffff;
+  font-family: "agriox-icons";
+  font-size: 25px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 200ms linear 100ms;
+}
+
+.play:hover {
+  color: var(--sun);
+}
+
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  opacity: 0;
+  animation: squares 2.9s linear infinite;
+  pointer-events: none;
+}
+
+.ringTwo {
+  animation-delay: 1s;
+}
+
+.ringThree {
+  animation-delay: 2s;
+}
+
+.watch {
+  margin: 7px 0 0;
+  padding-left: 8px;
+  color: var(--sun);
+  font-family: var(--font-script);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 40px;
+}
+
+.armed .playWrap {
+  opacity: 0;
+}
+
+.armed.visible .playWrap {
+  animation: zoomIn 1500ms 300ms both;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(20 28 21 / 78%);
+}
+
+.dialog {
+  position: relative;
+  width: min(920px, 100%);
+}
+
+.close {
+  display: block;
+  margin: 0 0 12px auto;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sun);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000000;
+}
+
+@keyframes squares {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.24);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+:global([lang="kn"]) .title,
+:global([lang="hi"]) .title,
+:global([lang="kn"]) .watch,
+:global([lang="hi"]) .watch {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+@media (max-width: 1199px) {
+  .right {
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 991px) {
+  .inner {
+    display: block;
+    text-align: center;
+  }
+
+  .leaf {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .title {
+    font-size: 50px;
+  }
+
+  .title br {
+    display: none;
+  }
+
+  .right {
+    width: auto;
+    margin-top: 36px;
+    padding-top: 0;
+  }
+
+  .watch {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: 88px 0 96px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .cta {
+    margin-top: 32px;
+    padding: 16px 36px;
+  }
+
+  .border {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg,
+  .ring,
+  .playWrap,
+  .cta,
+  .cta::before,
+  .play {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+
+  .armed .playWrap {
+    opacity: 1;
+  }
+}

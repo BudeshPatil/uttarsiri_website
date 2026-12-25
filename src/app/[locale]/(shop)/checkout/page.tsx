@@ -21,6 +21,7 @@ import * as addressService from "@/services/address.service";
 import * as orderService from "@/services/order.service";
 import * as paymentService from "@/services/payment.service";
 import RequireAuth from "@/components/shop/account/RequireAuth";
+import PolicyNotice from "@/components/shop/PolicyNotice";
 import AddressForm, { formatAddressLines } from "@/components/shop/account/AddressForm";
 import type {
   Address,
@@ -670,6 +671,15 @@ function CheckoutFlow() {
             </div>
 
             <p className={styles.note}>{dict.checkout.note}</p>
+            <PolicyNotice
+              locale={locale}
+              lead={dict.checkout.agreeLead}
+              andLabel={dict.checkout.agreeAnd}
+              termsLabel={dict.checkout.terms}
+              privacyLabel={dict.checkout.privacy}
+              className={styles.note}
+              linkClassName={styles.policyLink}
+            />
 
             <div className={styles.summaryActions}>
               <button

@@ -88,7 +88,7 @@ export async function getPublicBlogs(params?: Record<string, string>): Promise<B
 
 export async function getPublicBlogBySlug(slug: string): Promise<Blog | null> {
   try {
-    const res = (await api.get(`/blogs/public/${slug}`)) as ApiResponse<{ blog?: Blog }>;
+    const res = (await api.get(`/blogs/public/${encodeURIComponent(slug)}`)) as ApiResponse<{ blog?: Blog }>;
     return res.data?.blog || null;
   } catch {
     return null;

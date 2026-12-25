@@ -106,34 +106,27 @@
 .kicker {
   position: relative;
   display: inline-block;
+  width: fit-content;
   max-width: 100%;
   margin: 0;
-  padding: 0 0 0.7rem;
+  padding: 0 0 0.55rem;
   color: #fff;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   line-height: 26px;
   text-transform: uppercase;
-}
-
-.kicker::before,
-.kicker::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 1px;
-  background: #fff;
+  --kicker-track: 0.1em;
 }
 
 .kicker::before {
-  bottom: 0.38rem;
-  width: 100%;
-}
-
-.kicker::after {
+  content: "";
+  position: absolute;
+  left: 0;
   bottom: 0;
-  width: 42%;
+  width: calc(100% - var(--kicker-track));
+  height: 1px;
+  background: #fff;
 }
 
 .title {
@@ -342,6 +335,7 @@
     font-size: 0.78rem;
     letter-spacing: 0.08em;
     line-height: 1.45;
+    --kicker-track: 0.08em;
   }
 
   .title,
@@ -392,6 +386,13 @@
   .cta {
     min-height: 52px;
     padding-inline: 1.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .kicker {
+    letter-spacing: 0.04em;
+    --kicker-track: 0.04em;
   }
 }
 

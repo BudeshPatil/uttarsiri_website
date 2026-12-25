@@ -331,6 +331,34 @@
   padding-bottom: max(0px, env(safe-area-inset-bottom, 0px));
 }
 
+.payments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payments li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.paymentBadge,
+.paymentLogo {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+
 .bottomInner {
   display: flex;
   flex-direction: column;
@@ -344,6 +372,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem 1.5rem;
   }
 }
 
@@ -352,6 +381,26 @@
   color: #fff;
   font-size: 1rem;
   font-weight: 500;
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legalLink {
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.legalLink:hover {
+  color: var(--accent);
 }
 
 .socials {

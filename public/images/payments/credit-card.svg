@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="22" viewBox="0 0 68 22" role="img" aria-label="Credit card">
+  <rect width="68" height="22" rx="3.5" fill="#334b35"/>
+  <rect x="5" y="5" width="10" height="7" rx="1.2" fill="#f1cf69"/>
+  <text x="19" y="15" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" fill="#ffffff">CREDIT</text>
+</svg>

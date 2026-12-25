@@ -1,0 +1,76 @@
+.page {
+  background: #ffffff;
+  padding: 48px 0 80px;
+}
+
+.container {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+.back {
+  display: inline-flex;
+  margin-bottom: 22px;
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero {
+  position: relative;
+  height: 360px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #efece3;
+}
+
+.kicker {
+  margin: 28px 0 0;
+  color: #687469;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 8px 0 0;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lead {
+  margin: 16px 0 0;
+  color: #4d5a4e;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.body {
+  margin-top: 22px;
+  color: #687469;
+  font-size: 16px;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+:global([lang="kn"]) .title,
+:global([lang="hi"]) .title {
+  font-family: inherit;
+}
+
+@media (max-width: 575px) {
+  .hero {
+    height: 240px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+}

@@ -11,6 +11,7 @@ import { sendRegistrationOtp } from "@/services/auth.service";
 import BrandLogo from "@/components/brand/BrandLogo";
 import { Alert, Field } from "@/components/shop/account/FormField";
 import SocialLoginButtons from "@/components/shop/auth/SocialLoginButtons";
+import PolicyNotice from "@/components/shop/PolicyNotice";
 import { isValidIndianMobile, normalizeIndianPhone } from "@/lib/phone";
 import type { PreferredLanguage } from "@/types/customer";
 import styles from "./register.module.css";
@@ -324,6 +325,16 @@ function RegisterForm() {
               </form>
             </>
           )}
+
+          <PolicyNotice
+            locale={locale}
+            lead={dict.auth.agreeLead}
+            andLabel={dict.auth.agreeAnd}
+            termsLabel={dict.footer.terms}
+            privacyLabel={dict.footer.privacy}
+            className={styles.policyNote}
+            linkClassName={styles.inlineLink}
+          />
 
           <p className={styles.footerNote}>
             {dict.auth.haveAccount}{" "}

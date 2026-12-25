@@ -629,6 +629,17 @@
   color: var(--muted);
 }
 
+.note + .note {
+  margin-top: 0.55rem;
+}
+
+.policyLink {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .secure {
   display: flex;
   align-items: center;

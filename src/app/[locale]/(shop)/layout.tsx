@@ -1,5 +1,6 @@
 import ShopHeader from "@/components/shop/ShopHeader";
 import ShopFooter from "@/components/shop/ShopFooter";
+import ShopLeaderCta from "@/components/shop/ShopLeaderCta";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getPublicCategories, getPublicProducts } from "@/services/commerce.service";
@@ -27,6 +28,7 @@ export default async function ShopLayout({
     <>
       <ShopHeader locale={locale} dict={dict} categories={categories} />
       <main className="flex-1">{children}</main>
+      <ShopLeaderCta locale={locale} title={dict.home.leaderTitle} cta={dict.home.discoverMore} />
       <ShopFooter locale={locale} dict={dict} news={news} />
     </>
   );

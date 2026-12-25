@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Keyboard, A11y } from "swiper/modules";
@@ -34,13 +34,34 @@ function resolveHref(url: string | undefined, locale: Locale) {
 function BannerMedia({ banner, priority = false }: { banner: Banner; priority?: boolean }) {
   const desk = desktopImage(banner);
   const mob = mobileImage(banner);
+  const mediaRef = useRef<HTMLDivElement>(null);
   const [mobileFailed, setMobileFailed] = useState(false);
+  const hasMobileVariant = Boolean(desk && mob && mob !== desk && !mobileFailed);
+
+  useEffect(() => {
+    if (!hasMobileVariant) return;
+    const mobileImg = [...(mediaRef.current?.querySelectorAll("img") || [])].find((img) =>
+      img.className.includes("md:hidden"),
+    );
+    if (!mobileImg) return;
+
+    const useDesktopIfBroken = () => {
+      if (mobileImg.complete && mobileImg.naturalWidth === 0) setMobileFailed(true);
+    };
+
+    useDesktopIfBroken();
+    mobileImg.addEventListener("error", useDesktopIfBroken);
+    mobileImg.addEventListener("load", useDesktopIfBroken);
+    return () => {
+      mobileImg.removeEventListener("error", useDesktopIfBroken);
+      mobileImg.removeEventListener("load", useDesktopIfBroken);
+    };
+  }, [hasMobileVariant, mob]);
+
   if (!desk && !mob) return <div className={styles.media} />;
 
-  const hasMobileVariant = Boolean(mob && desk && mob !== desk && !mobileFailed);
-
   return (
-    <div className={styles.media}>
+    <div ref={mediaRef} className={styles.media}>
       {hasMobileVariant ? (
         <>
           <Image
@@ -163,11 +184,8 @@ function SlideCopy({
   );
 }
 
-function bannerCopy(
-  banner: Banner,
-  fallback: { kicker: string; titleLead: string; title: string; description: string },
-) {
-  const title = banner.title.replace(/\s+/g, " ").trim();
+function bannerCopy(banner: Banner) {
+  const title = (banner.title || "").replace(/\s+/g, " ").trim();
   const subtitle = banner.subtitle?.replace(/\s+/g, " ").trim() || "";
   const description = (banner.description || "")
     .replace(/\r\n/g, "\n")
@@ -176,39 +194,37 @@ function bannerCopy(
     .filter(Boolean)
     .join("\n");
   const descriptionKey = description.replace(/\s+/g, " ");
-  const usable =
-    Boolean(title) &&
-    Boolean(subtitle) &&
-    Boolean(description) &&
-    subtitle !== title &&
-    descriptionKey !== title &&
-    descriptionKey !== subtitle;
+  const heading = title || subtitle || descriptionKey;
+  const kicker = subtitle && subtitle !== heading ? subtitle : "";
+  const body =
+    description && descriptionKey !== heading && descriptionKey !== subtitle ? description : "";
 
-  if (!usable) return fallback;
-
-  const lines = banner.title.split(/\n+/).map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean);
-  const welcome = title.match(/^(welcome to)\s+(.+)$/i);
+  const lines = (banner.title || "")
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const welcome = heading.match(/^(welcome to)\s+(.+)$/i);
   if (lines.length > 1) {
     return {
-      kicker: subtitle,
+      kicker,
       titleLead: lines[0],
       title: lines.slice(1).join(" "),
-      description,
+      description: body,
     };
   }
   if (welcome) {
     return {
-      kicker: subtitle,
+      kicker,
       titleLead: welcome[1],
       title: welcome[2],
-      description,
+      description: body,
     };
   }
   return {
-    kicker: subtitle,
+    kicker,
     titleLead: "",
-    title,
-    description,
+    title: heading,
+    description: body,
   };
 }
 
@@ -216,12 +232,10 @@ export default function ShopBannerSlider({
   banners,
   locale,
   ctaFallback,
-  copyFallback,
 }: {
   banners: Banner[];
   locale: Locale;
   ctaFallback: string;
-  copyFallback: { kicker: string; titleLead: string; title: string; description: string };
 }) {
   const sorted = useMemo(
     () => [...(banners || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
@@ -258,7 +272,7 @@ export default function ShopBannerSlider({
         >
           {sorted.map((banner, index) => {
             const href = resolveHref(banner.link_url, locale) || `/${locale}/shop`;
-            const copy = bannerCopy(banner, copyFallback);
+            const copy = bannerCopy(banner);
             return (
               <SwiperSlide key={banner.banner_id} className={styles.slide}>
                 <BannerMedia banner={banner} priority={index === 0} />

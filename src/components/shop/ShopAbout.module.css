@@ -1,0 +1,497 @@
+@font-face {
+  font-family: "agriox-icons";
+  src: url("/fonts/agriox-icomoon.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+.wrap {
+  background: #ffffff;
+}
+
+.about {
+  position: relative;
+  overflow: hidden;
+  padding: 120px 0 0;
+  background: #ffffff;
+}
+
+.shape {
+  position: absolute;
+  right: 215px;
+  bottom: 10px;
+  z-index: 0;
+  width: 190px;
+  height: auto;
+  pointer-events: none;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 15px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+}
+
+.imageCol {
+  min-width: 0;
+}
+
+.photo {
+  position: relative;
+  width: min(571px, 100%);
+}
+
+.photo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -50px;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f6f4ec;
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: floatBob 2s linear infinite;
+}
+
+.photoImage {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+}
+
+.logoBadge {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgb(51 75 53 / 12%);
+  animation: sunMove 10s linear infinite;
+}
+
+.logoImage {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+}
+
+.content {
+  padding-left: 70px;
+}
+
+.leaf {
+  display: block;
+  width: 25px;
+  height: 23px;
+  margin-bottom: 2px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 8px 0 0;
+  color: var(--heading);
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.text {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 36px;
+}
+
+.list {
+  margin: 29px 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--primary);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.list li + li {
+  margin-top: 7px;
+}
+
+.check {
+  color: var(--sun);
+  font-family: "agriox-icons";
+  font-size: 16px;
+  line-height: 1;
+}
+
+.cta {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 50px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--sun);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 300ms linear;
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 10px;
+  background: rgb(51 75 53 / 15%);
+  border-radius: 10px 0 0 10px;
+  transition: width 700ms ease, background-color 700ms ease;
+}
+
+.cta:hover {
+  color: #ffffff;
+}
+
+.cta:hover::before {
+  width: 100%;
+  border-radius: 0;
+  background: var(--primary);
+}
+
+.offers {
+  padding: 120px 50px;
+}
+
+.offerGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.offer {
+  min-height: 319px;
+  padding: 50px 50px 40px;
+  border-radius: 10px;
+  background-color: #f1f5f6;
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 48% auto;
+}
+
+.offer:nth-child(2) {
+  background-color: #e3f0f1;
+}
+
+.offer:nth-child(3) {
+  background-color: #e2e2e2;
+}
+
+.offerKicker,
+.offerTitle,
+.offerLink {
+  position: relative;
+  z-index: 1;
+}
+
+.offerKicker {
+  margin: 0 0 6px;
+  color: #c45c4a;
+  font-family: var(--font-script);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.offerTitle {
+  max-width: 52%;
+  margin: 0 0 28px;
+  color: #181818;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.offerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #181818;
+  font-size: 16px;
+  text-decoration: none;
+  transition: color 500ms ease;
+}
+
+.offerLink span {
+  font-family: "agriox-icons";
+  font-size: 14px;
+}
+
+.offerLink:hover {
+  color: #c45c4a;
+}
+
+.armed .photo,
+.armed .content,
+.armed .offer {
+  opacity: 0;
+}
+
+.armed.visible .photo {
+  animation: fadeInLeft 1500ms both;
+}
+
+.armed.visible .content {
+  animation: fadeInRight 1500ms both;
+}
+
+.armed.visible .left {
+  animation: fadeInLeft 1500ms both;
+}
+
+.armed.visible .up {
+  animation: fadeInUp 1500ms 100ms both;
+}
+
+.armed.visible .right {
+  animation: fadeInRight 1500ms 200ms both;
+}
+
+@keyframes floatBob {
+  0%,
+  100% {
+    transform: translateY(-20px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes sunMove {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(90deg);
+  }
+  50% {
+    transform: rotate(180deg);
+  }
+  75% {
+    transform: rotate(90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:global([lang="kn"]) .title,
+:global([lang="hi"]) .title,
+:global([lang="kn"]) .offerTitle,
+:global([lang="hi"]) .offerTitle,
+:global([lang="kn"]) .offerKicker,
+:global([lang="hi"]) .offerKicker {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+@media (min-width: 1440px) {
+  .offers {
+    padding-right: 100px;
+    padding-left: 100px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .content {
+    padding-left: 0;
+  }
+
+  .shape {
+    right: 40px;
+  }
+
+  .title {
+    font-size: 42px;
+  }
+
+  .offerTitle {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 991px) {
+  .about {
+    padding-top: 80px;
+  }
+
+  .row,
+  .offerGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo {
+    margin: 0 auto 28px;
+  }
+
+  .photo::before {
+    left: -12px;
+  }
+
+  .shape {
+    display: none;
+  }
+
+  .offers {
+    padding: 70px 15px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 575px) {
+  .text,
+  .list li {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .logoBadge {
+    width: 104px;
+    height: 104px;
+  }
+
+  .logoImage {
+    width: 68px;
+    height: 68px;
+  }
+
+  .photo::after {
+    width: 96px;
+    height: 96px;
+  }
+
+  .offer {
+    min-height: 0;
+    padding: 32px 24px;
+    background-image: none !important;
+  }
+
+  .offerKicker {
+    font-size: 32px;
+  }
+
+  .offerTitle {
+    max-width: none;
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo::after,
+  .logoBadge,
+  .photo,
+  .content,
+  .offer,
+  .cta,
+  .cta::before,
+  .offerLink {
+    animation: none;
+    transition: none;
+  }
+
+  .armed .photo,
+  .armed .content,
+  .armed .offer {
+    opacity: 1;
+  }
+}
